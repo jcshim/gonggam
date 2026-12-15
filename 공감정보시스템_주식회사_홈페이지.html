@@ -1,0 +1,2140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="carbon">
+  <title>공감정보시스템 주식회사 — 공공·행정 소프트웨어 및 데이터베이스 전문 기업</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts (Korean primary + IBM Plex Sans & Mono) */
+      --font-headline: 'Noto Sans KR', 'IBM Plex Sans', sans-serif;
+      --font-body: 'Noto Sans KR', 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', 'Noto Sans KR', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* Shared tokens */
+      --positive: #198038;
+      --warning: #8a6300;
+      --focus: var(--primary);
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.125rem, 1.4rem + 2.4vw, 3.25rem);
+      --headline-size: clamp(1.5rem, 1.2rem + 1.1vw, 2.125rem);
+      --subhead-size: clamp(1.125rem, 1rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding-left: var(--space-lg);
+      padding-right: var(--space-lg);
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography helpers */
+    .mono-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      display: inline-block;
+    }
+    .kr-label {
+      font-family: var(--font-body);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0;
+      text-transform: none;
+      color: var(--on-surface-variant);
+    }
+
+    .section-block {
+      padding-top: var(--space-2xl);
+      padding-bottom: var(--space-2xl);
+      border-top: var(--rule);
+    }
+    .section-head {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-xl);
+    }
+    .section-head h2 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 300;
+      line-height: 1.25;
+      color: var(--on-surface);
+    }
+    .section-head h2 strong {
+      font-weight: 600;
+    }
+    .section-lead {
+      margin: var(--space-xs) 0 0;
+      max-width: 65ch;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+    }
+
+    /* Header / Navigation */
+    .site-header {
+      background-color: var(--background);
+      border-bottom: var(--rule);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      min-height: 64px;
+      padding-top: var(--space-sm);
+      padding-bottom: var(--space-sm);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      text-decoration: none;
+      color: var(--on-surface);
+      min-height: 44px;
+    }
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+    .brand-name {
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--on-surface);
+    }
+    .brand-en {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      letter-spacing: 0.04em;
+    }
+    .nav-wrap {
+      display: flex;
+      align-items: center;
+      gap: var(--space-lg);
+    }
+    .nav-list {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 var(--space-sm);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      border-bottom: 2px solid transparent;
+      transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .nav-link:hover {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+    .status-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: var(--label-size);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .mobile-menu-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      border: var(--rule);
+      border-radius: 0;
+      cursor: pointer;
+    }
+    .mobile-nav-drawer {
+      display: none;
+      border-top: var(--rule);
+      background-color: var(--surface-container);
+      padding: var(--space-sm) var(--space-lg) var(--space-md);
+    }
+    .mobile-nav-drawer.is-open {
+      display: block;
+    }
+    .mobile-nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .mobile-nav-link {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 var(--space-sm);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-weight: 500;
+      border-left: 2px solid transparent;
+    }
+    .mobile-nav-link:hover {
+      background-color: var(--surface-container-high);
+      border-left-color: var(--primary);
+    }
+
+    /* Buttons (Carbon square corners) */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-lg);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      min-height: 48px;
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+      border-radius: 0;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background-color: color-mix(in srgb, var(--primary), var(--on-surface) 25%);
+    }
+    .btn-secondary {
+      background-color: transparent;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-compact {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+    }
+
+    /* Hero Band */
+    .hero-section {
+      padding-top: var(--space-2xl);
+      padding-bottom: var(--space-2xl);
+    }
+    .hero-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-xl);
+      align-items: end;
+    }
+    .hero-title {
+      margin: var(--space-sm) 0 var(--space-md);
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.22;
+      color: var(--on-surface);
+    }
+    .hero-title strong {
+      font-weight: 600;
+      display: block;
+    }
+    .hero-lede {
+      margin: 0;
+      max-width: 60ch;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+    }
+    .hero-summary-panel {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+      border-left: var(--indicator);
+    }
+    .hero-summary-panel h2 {
+      margin: 0 0 var(--space-sm);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .hero-fact-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .hero-fact-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-sm) 0;
+      border-top: var(--rule);
+      font-size: 0.9375rem;
+    }
+    .hero-fact-list li:first-child {
+      border-top: none;
+      padding-top: 0;
+    }
+    .hero-fact-key {
+      color: var(--on-surface-variant);
+    }
+    .hero-fact-val {
+      font-weight: 500;
+      text-align: right;
+      color: var(--on-surface);
+    }
+
+    /* 4 Key Tiles */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-xl);
+    }
+    .kpi-tile {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .kpi-tile.is-primary-tile {
+      border-bottom: var(--indicator);
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-size: 1.375rem;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--on-surface);
+    }
+    .kpi-value.mono {
+      font-family: var(--font-label);
+      font-weight: 400;
+      font-size: 1.5rem;
+    }
+    .kpi-meta {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* About Section */
+    .about-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .pillar-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .pillar-item {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: start;
+    }
+    .pillar-num {
+      font-family: var(--font-label);
+      font-size: 1.125rem;
+      font-weight: 500;
+      color: var(--primary);
+      padding-top: 2px;
+    }
+    .pillar-item h3 {
+      margin: 0 0 var(--space-xs);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .pillar-item p {
+      margin: 0;
+      color: var(--on-surface-variant);
+      max-width: 60ch;
+    }
+
+    /* Corporate Table */
+    .data-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background-color: var(--background);
+    }
+    .carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+    }
+    .carbon-table th,
+    .carbon-table td {
+      padding: var(--space-sm) var(--space-md);
+      text-align: left;
+      border-bottom: var(--rule);
+      vertical-align: top;
+    }
+    .carbon-table thead th {
+      background-color: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+    }
+    .carbon-table tbody tr:nth-child(even) {
+      background-color: var(--surface-container-low);
+    }
+    .carbon-table th.row-key {
+      width: 34%;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      background-color: transparent;
+    }
+    .mono-num {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Milestones Strip */
+    .milestone-strip {
+      margin-top: var(--space-xl);
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+    }
+    .milestone-strip-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--rule);
+    }
+    .milestone-strip-head h3 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .milestone-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .milestone-step {
+      border-top: var(--indicator);
+      padding-top: var(--space-sm);
+    }
+    .milestone-date {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      font-weight: 500;
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+    .milestone-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      margin-bottom: var(--space-xs);
+    }
+    .milestone-desc {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Product Section (토지보상관리시스템 v1.0) */
+    .product-overview-banner {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      gap: var(--space-lg);
+      align-items: center;
+      margin-bottom: var(--space-xl);
+    }
+    .product-title-group h3 {
+      margin: var(--space-xs) 0 var(--space-sm);
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .product-title-group p {
+      margin: 0;
+      color: var(--on-surface-variant);
+      max-width: 62ch;
+    }
+    .product-price-box {
+      background-color: var(--surface-container-high);
+      padding: var(--space-md);
+      border-left: var(--indicator);
+    }
+    .product-price-val {
+      font-family: var(--font-label);
+      font-size: 1.625rem;
+      font-weight: 500;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0;
+    }
+    .product-price-note {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Interactive Product Explorer */
+    .explorer-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .explorer-nav {
+      display: flex;
+      flex-direction: column;
+      background-color: var(--surface-container);
+    }
+    .explorer-btn {
+      width: 100%;
+      text-align: left;
+      background-color: transparent;
+      border: none;
+      border-bottom: var(--rule);
+      border-left: 3px solid transparent;
+      padding: var(--space-md);
+      min-height: 64px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .explorer-btn:last-child {
+      border-bottom: none;
+    }
+    .explorer-btn:hover {
+      background-color: var(--surface-container-high);
+    }
+    .explorer-btn.is-active {
+      background-color: var(--background);
+      border-left-color: var(--primary);
+      box-shadow: inset 0 0 0 1px var(--outline-variant);
+    }
+    .explorer-btn-title {
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--on-surface);
+    }
+    .explorer-btn.is-active .explorer-btn-title {
+      color: var(--primary);
+    }
+    .explorer-btn-sub {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+    .explorer-panel {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+      min-height: 360px;
+    }
+    .explorer-panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--rule);
+      margin-bottom: var(--space-md);
+    }
+    .explorer-panel-head h4 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    .spec-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-md);
+    }
+    .spec-chip {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.8125rem;
+      font-weight: 500;
+    }
+
+    /* SVG System Architecture Diagram */
+    .arch-card {
+      margin-top: var(--space-xl);
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+    }
+    .arch-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--rule);
+    }
+    .arch-card-head h4 {
+      margin: 0;
+      font-size: 1.0625rem;
+      font-weight: 600;
+    }
+    .arch-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      align-items: center;
+    }
+    .arch-svg-wrap {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+    }
+    .arch-svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Certifications & Procurement Section */
+    .cert-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .cert-card {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      border-top: var(--indicator);
+    }
+    .cert-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+    .cert-card h3 {
+      margin: var(--space-xs) 0 0;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .cert-badge-valid {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      color: var(--tertiary);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .cert-dl {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+    }
+    .cert-dl-row {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-md);
+      font-size: 0.9rem;
+      padding: var(--space-xs) 0;
+      border-bottom: var(--rule);
+    }
+    .cert-dl-row:last-child {
+      border-bottom: none;
+    }
+    .cert-dl-row dt {
+      color: var(--on-surface-variant);
+      flex-shrink: 0;
+    }
+    .cert-dl-row dd {
+      margin: 0;
+      font-weight: 500;
+      color: var(--on-surface);
+      text-align: right;
+    }
+
+    /* Quality Matrix Interactive Inspector */
+    .quality-panel {
+      margin-top: var(--space-xl);
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+    }
+    .quality-panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--rule);
+      margin-bottom: var(--space-md);
+    }
+    .quality-panel-head h3 {
+      margin: var(--space-xs) 0 0;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    .quality-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+    .quality-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background-color: var(--background);
+      color: var(--on-surface);
+      border: var(--rule);
+      border-radius: 0;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .quality-btn:hover {
+      background-color: var(--surface-container-high);
+    }
+    .quality-btn.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .quality-detail-box {
+      background-color: var(--background);
+      border-left: 3px solid var(--tertiary);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      align-items: center;
+    }
+    .quality-detail-box h4 {
+      margin: 0 0 var(--space-xs);
+      font-size: 1.0625rem;
+      font-weight: 600;
+    }
+    .quality-detail-box p {
+      margin: 0;
+      color: var(--on-surface-variant);
+    }
+    .quality-result-badge {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+    }
+    .quality-status-line {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      color: var(--tertiary);
+      font-weight: 600;
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Contact & Inquiry Section */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .contact-card {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+    }
+    .contact-card h3 {
+      margin: var(--space-xs) 0 var(--space-md);
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    .contact-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .contact-list li {
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr);
+      gap: var(--space-sm);
+      padding: var(--space-sm) 0;
+      border-top: var(--rule);
+      align-items: start;
+    }
+    .contact-list li:first-child {
+      border-top: none;
+      padding-top: 0;
+    }
+    .contact-label {
+      display: block;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+    .contact-val {
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+    .deploy-note {
+      margin-top: var(--space-md);
+      padding: var(--space-md);
+      background-color: var(--surface-container-high);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+
+    /* Form Controls (Carbon inputs: bottom rule, visible label above) */
+    .form-card {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+    }
+    .form-card h3 {
+      margin: var(--space-xs) 0 var(--space-md);
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-group.is-full {
+      grid-column: 1 / -1;
+    }
+    .field-label {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+    .field-input,
+    .field-select,
+    .field-textarea {
+      width: 100%;
+      background-color: var(--background);
+      color: var(--on-surface);
+      border: none;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.9375rem;
+      min-height: 44px;
+      transition: box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .field-select {
+      padding-right: var(--space-xl);
+    }
+    .field-textarea {
+      min-height: 112px;
+      resize: vertical;
+    }
+    .field-input:focus,
+    .field-select:focus,
+    .field-textarea:focus {
+      outline: none;
+      box-shadow: 0 2px 0 0 var(--primary);
+    }
+    .field-input.is-error,
+    .field-textarea.is-error {
+      border-bottom-color: var(--error);
+      box-shadow: 0 2px 0 0 var(--error);
+    }
+    .form-feedback {
+      margin-top: var(--space-md);
+      padding: var(--space-md);
+      border-left: 3px solid var(--primary);
+      background-color: var(--background);
+      display: none;
+    }
+    .form-feedback.is-visible {
+      display: block;
+    }
+    .form-feedback.is-error {
+      border-left-color: var(--error);
+    }
+    .form-feedback.is-success {
+      border-left-color: var(--tertiary);
+    }
+    .draft-preview {
+      margin-top: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--surface-container-low);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      white-space: pre-wrap;
+      color: var(--on-surface);
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: var(--rule);
+      background-color: var(--surface-container);
+      padding: var(--space-xl) 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .footer-title {
+      font-weight: 600;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-xs);
+    }
+    .footer-meta {
+      margin: 0 0 var(--space-xs);
+    }
+    .footer-sources {
+      margin: var(--space-sm) 0 0;
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Scroll reveal */
+    .reveal-item {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+    .reveal-item.is-pending {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    /* Responsive breakpoints */
+    @media (max-width: 960px) {
+      .hero-layout,
+      .about-grid,
+      .product-overview-banner,
+      .explorer-shell,
+      .arch-grid,
+      .quality-detail-box,
+      .contact-grid,
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .milestone-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding-left: var(--space-md);
+        padding-right: var(--space-md);
+      }
+      .nav-wrap {
+        display: none;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .kpi-grid,
+      .milestone-grid,
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-section,
+      .section-block {
+        padding-top: var(--space-xl);
+        padding-bottom: var(--space-xl);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="공감정보시스템 주식회사 홈으로">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="28" height="28" stroke="var(--on-surface)" stroke-width="2" />
+          <rect x="7" y="7" width="8" height="8" fill="var(--primary)" />
+          <rect x="17" y="7" width="8" height="8" stroke="var(--on-surface)" stroke-width="1.5" />
+          <rect x="7" y="17" width="18" height="8" stroke="var(--on-surface)" stroke-width="1.5" />
+        </svg>
+        <span class="brand-text">
+          <span class="brand-name">공감정보시스템 주식회사</span>
+          <span class="brand-en">GONGGAM INFORMATION SYSTEM</span>
+        </span>
+      </a>
+
+      <nav class="nav-wrap" aria-label="주 메뉴">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="#about">회사 소개</a></li>
+          <li><a class="nav-link" href="#solutions">주요 제품</a></li>
+          <li><a class="nav-link" href="#certification">인증·조달</a></li>
+          <li><a class="nav-link" href="#contact">도입 문의</a></li>
+        </ul>
+        <span class="status-tag">조달청 벤처나라 등록</span>
+      </nav>
+
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-toggle" aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="메뉴 열기">
+        <i data-lucide="menu" width="20" height="20" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div id="mobile-nav-drawer" class="mobile-nav-drawer">
+      <ul class="mobile-nav-list">
+        <li><a class="mobile-nav-link" href="#about" onclick="closeMobileMenu()">01. 회사 소개</a></li>
+        <li><a class="mobile-nav-link" href="#solutions" onclick="closeMobileMenu()">02. 주요 제품 (토지보상관리시스템 v1.0)</a></li>
+        <li><a class="mobile-nav-link" href="#certification" onclick="closeMobileMenu()">03. 인증 및 조달 등록</a></li>
+        <li><a class="mobile-nav-link" href="#contact" onclick="closeMobileMenu()">04. 도입 문의 및 위치</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero: Corporate Identity -->
+    <section class="hero-section">
+      <div class="container">
+        <div class="hero-layout">
+          <div>
+            <span class="mono-kicker">GONGGAM INFORMATION SYSTEM CO., LTD. · EST. 2024.04</span>
+            <h1 class="hero-title">
+              공공 행정의 신뢰를 설계하는
+              <strong>데이터베이스·소프트웨어 전문 기업</strong>
+            </h1>
+            <p class="hero-lede">
+              공감정보시스템 주식회사(약칭 공감정보)는 공공 및 기업 현장의 복잡한 행정 조서와 데이터 관리 업무를 표준화된 소프트웨어로 구현하는 기술 기업입니다. 국제표준(ISO/IEC 25023·25051) 기반의 소프트웨어 품질 검증과 조달청 나라장터 벤처나라 등록을 통해 검증된 솔루션을 공급합니다.
+            </p>
+            <div class="btn-row">
+              <a href="#solutions" class="btn btn-primary">
+                <span>주요 제품 살펴보기</span>
+                <i data-lucide="arrow-right" width="18" height="18" aria-hidden="true"></i>
+              </a>
+              <a href="#certification" class="btn btn-secondary">
+                <span>인증·조달 정보 확인</span>
+                <i data-lucide="shield-check" width="18" height="18" aria-hidden="true"></i>
+              </a>
+            </div>
+          </div>
+
+          <aside class="hero-summary-panel" aria-label="기업 핵심 요약">
+            <span class="mono-kicker">CORPORATE SNAPSHOT</span>
+            <h2>기업 신뢰성 핵심 지표</h2>
+            <ul class="hero-fact-list">
+              <li>
+                <span class="hero-fact-key">기업 형태</span>
+                <span class="hero-fact-val">주식회사 · 벤처창업기업</span>
+              </li>
+              <li>
+                <span class="hero-fact-key">대표이사</span>
+                <span class="hero-fact-val">권오경</span>
+              </li>
+              <li>
+                <span class="hero-fact-key">품질 인증</span>
+                <span class="hero-fact-val">GS인증 1등급 · TTA 시험 무결함</span>
+              </li>
+              <li>
+                <span class="hero-fact-key">저작권 등록</span>
+                <span class="hero-fact-val mono-num">제 C-2024-035403 호</span>
+              </li>
+              <li>
+                <span class="hero-fact-key">조달청 벤처나라</span>
+                <span class="hero-fact-val mono-num">물품식별번호 25697075</span>
+              </li>
+            </ul>
+          </aside>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-tile is-primary-tile reveal-item">
+            <span class="mono-kicker">PUBLIC PROCUREMENT</span>
+            <div class="kpi-value">벤처나라 등록</div>
+            <div class="kpi-meta">조달청 나라장터 벤처창업기업제품 공식 등록 (창업기업)</div>
+          </div>
+          <div class="kpi-tile reveal-item">
+            <span class="mono-kicker">QUALITY ASSURANCE</span>
+            <div class="kpi-value">GS 1등급 · 결함 0건</div>
+            <div class="kpi-meta">소프트웨어시험인증연구소 9대 품질항목 시험 통과</div>
+          </div>
+          <div class="kpi-tile reveal-item">
+            <span class="mono-kicker">COPYRIGHT REGISTRY</span>
+            <div class="kpi-value mono">C-2024-035403</div>
+            <div class="kpi-meta">한국저작권위원회 컴퓨터프로그램저작물 공식 등록</div>
+          </div>
+          <div class="kpi-tile reveal-item">
+            <span class="mono-kicker">HEADQUARTERS</span>
+            <div class="kpi-value">경북 안동 본사</div>
+            <div class="kpi-meta">2024년 4월 3일 설립 · 사업자 653-87-02991</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: About Company -->
+    <section id="about" class="section-block">
+      <div class="container">
+        <div class="section-head">
+          <span class="mono-kicker">01 / ABOUT COMPANY</span>
+          <h2><strong>회사 소개</strong> 및 핵심 사업 역량</h2>
+          <p class="section-lead">
+            공감정보시스템은 현장 실무자가 데이터 오류 없이 정확하고 일관된 행정 문서를 산출할 수 있도록 데이터베이스 기반 응용소프트웨어를 설계·공급합니다.
+          </p>
+        </div>
+
+        <div class="about-grid">
+          <div class="pillar-list">
+            <article class="pillar-item reveal-item">
+              <div class="pillar-num">01</div>
+              <div>
+                <h3>공공·행정 데이터 관리 소프트웨어 개발</h3>
+                <p>토지, 지장물, 영농, 이주정착금 등 다층적 행정 조서 데이터를 체계적으로 입력·수정·조회하고 즉시 표준 엑셀(.xlsx) 문서로 출력하는 실무 특화 소프트웨어를 개발합니다.</p>
+              </div>
+            </article>
+            <article class="pillar-item reveal-item">
+              <div class="pillar-num">02</div>
+              <div>
+                <h3>관계형 데이터베이스(MariaDB) 기반 무결성 설계</h3>
+                <p>MariaDB 11.5 기반의 안정적인 데이터 저장소와 사용자 권한별 접근 통제·인증 체계를 결합하여 공공기관 및 엔지니어링 현장의 데이터 보안을 확보합니다.</p>
+              </div>
+            </article>
+            <article class="pillar-item reveal-item">
+              <div class="pillar-num">03</div>
+              <div>
+                <h3>국제표준 품질 검증 및 공공조달 납품 체계</h3>
+                <p>ISO/IEC 25023:2016 및 ISO/IEC 25051:2014 국제표준에 따른 제3자 시험·인증을 거쳐 조달청 나라장터 벤처나라를 통한 투명하고 신속한 계약·납품 서비스를 제공합니다.</p>
+              </div>
+            </article>
+          </div>
+
+          <div>
+            <div class="data-table-wrap">
+              <table class="carbon-table" aria-label="공감정보시스템 주식회사 기업 개요">
+                <thead>
+                  <tr>
+                    <th scope="col">항목</th>
+                    <th scope="col">세부 내용</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row" class="row-key">회사(기관)명</th>
+                    <td>공감정보시스템 주식회사</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" class="row-key">대표자</th>
+                    <td>권오경</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" class="row-key">설립일</th>
+                    <td class="mono-num">2024년 4월 3일</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" class="row-key">사업자등록번호</th>
+                    <td class="mono-num">653-87-02991</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" class="row-key">법인등록번호</th>
+                    <td class="mono-num">171111-0059056</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" class="row-key">기업 구분</th>
+                    <td>벤처창업기업 · 창업기업 · 벤처나라 등록기업</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" class="row-key">본사 및 사업장</th>
+                    <td>(36753) 경상북도 안동시 충효로 4462, 4층 (정하동)</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" class="row-key">대표 연락처</th>
+                    <td class="mono-num">TEL 010-6382-6958 / FAX 054-856-7563</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="milestone-strip reveal-item">
+          <div class="milestone-strip-head">
+            <h3>기업 주요 연혁 및 인증·조달 추진 경과</h3>
+            <span class="mono-kicker">2024 TIMELINE</span>
+          </div>
+          <div class="milestone-grid">
+            <div class="milestone-step">
+              <span class="milestone-date">2024.04.03</span>
+              <div class="milestone-title">법인 설립</div>
+              <div class="milestone-desc">공감정보시스템 주식회사 설립 (경상북도 안동시)</div>
+            </div>
+            <div class="milestone-step">
+              <span class="milestone-date">2024.08.16</span>
+              <div class="milestone-title">제품 창작 완료</div>
+              <div class="milestone-desc">토지보상관리시스템 v1.0 응용프로그램 개발 완료</div>
+            </div>
+            <div class="milestone-step">
+              <span class="milestone-date">2024.09.02 – 09.13</span>
+              <div class="milestone-title">TTA 품질 시험 통과</div>
+              <div class="milestone-desc">소프트웨어시험인증연구소 9대 항목 시험 (최종 결함 0건)</div>
+            </div>
+            <div class="milestone-step">
+              <span class="milestone-date">2024.10.07</span>
+              <div class="milestone-title">저작권 공식 등록</div>
+              <div class="milestone-desc">한국저작권위원회 등록 (제 C-2024-035403 호)</div>
+            </div>
+            <div class="milestone-step">
+              <span class="milestone-date">2024.10.08</span>
+              <div class="milestone-title">인증·조달 공급 개시</div>
+              <div class="milestone-desc">시험성적서 진본 확인, GS 1등급 및 벤처나라 조달 등록</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Flagship Solution -->
+    <section id="solutions" class="section-block">
+      <div class="container">
+        <div class="section-head">
+          <span class="mono-kicker">02 / CORE SOFTWARE PRODUCT</span>
+          <h2>주요 제품: <strong>토지보상관리시스템 v1.0</strong></h2>
+          <p class="section-lead">
+            공감정보시스템이 자체 개발한 대표 솔루션으로, 공공사업 및 건설 현장의 토지·지장물·영농 보상 조서 데이터를 통합 관리하고 문서화하는 데이터베이스 관리 소프트웨어입니다.
+          </p>
+        </div>
+
+        <div class="product-overview-banner reveal-item">
+          <div class="product-title-group">
+            <span class="mono-kicker">LAND COMPENSATION MANAGEMENT SYSTEM v1.0</span>
+            <h3>데이터베이스관리소프트웨어 · 토지보상관리시스템 v1.0</h3>
+            <p>
+              소재지, 지적(당초/분할), 지목, 편입·영농 면적, 감정평가액, 보상금 등 방대한 보상 조서 데이터를 공사별로 구분하여 입력·수정·조회하며, 클릭 한 번으로 표준 엑셀(.xlsx) 조서를 생성합니다.
+            </p>
+            <div class="spec-chip-row">
+              <span class="spec-chip">응용프로그램 · 사무관리</span>
+              <span class="spec-chip">MariaDB 11.5.2.0 연동</span>
+              <span class="spec-chip">XLSX 자동 문서화</span>
+              <span class="spec-chip">최소 납품기한 1개월</span>
+            </div>
+          </div>
+          <div class="product-price-box">
+            <span class="mono-kicker">조달청 벤처나라 등록 가격 (1식 기준)</span>
+            <div class="product-price-val">21,800,000원</div>
+            <div class="product-price-note">
+              업체희망가격 · 운반비 포함 · 최소 주문 수량 1개 · 라이선스 협의 결정 (만료 후 1년 단위 갱신)
+            </div>
+          </div>
+        </div>
+
+        <div class="explorer-shell">
+          <div class="explorer-nav" role="tablist" aria-label="토지보상관리시스템 주요 기능 영역">
+            <button type="button" class="explorer-btn is-active" id="tab-btn-records" role="tab" aria-selected="true" onclick="selectProductModule('records')">
+              <span class="explorer-btn-title">조서 데이터 관리 (5개 기능)</span>
+              <span class="explorer-btn-sub">토지·지장물·영농·기타 보상 조서 입력 및 XLSX 출력</span>
+            </button>
+            <button type="button" class="explorer-btn" id="tab-btn-project" role="tab" aria-selected="false" onclick="selectProductModule('project')">
+              <span class="explorer-btn-title">공사 관리 (4개 기능)</span>
+              <span class="explorer-btn-sub">사업·공사 단위 데이터 추가, 수정, 삭제 및 목록 조회</span>
+            </button>
+            <button type="button" class="explorer-btn" id="tab-btn-security" role="tab" aria-selected="false" onclick="selectProductModule('security')">
+              <span class="explorer-btn-title">접근 통제 및 시스템 사양</span>
+              <span class="explorer-btn-sub">권한별 로그인·로그아웃 및 권장 하드웨어·DB 환경</span>
+            </button>
+          </div>
+
+          <div class="explorer-panel" id="product-module-panel" role="tabpanel" aria-live="polite">
+            <!-- Populated by JS on load and interaction -->
+          </div>
+        </div>
+
+        <!-- System Architecture Schematic (Grounded in TTA Test Environment Diagram) -->
+        <div class="arch-card reveal-item">
+          <div class="arch-card-head">
+            <h4>시스템 구성 및 권장 운영 환경</h4>
+            <span class="mono-kicker">VERIFIED IN TTA TESTBED · CLIENT-SERVER ARCHITECTURE</span>
+          </div>
+          <div class="arch-grid">
+            <div class="arch-svg-wrap">
+              <svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="토지보상관리시스템 클라이언트 PC와 MariaDB 서버 간 네트워크 연동 구성도">
+                <rect x="0" y="0" width="640" height="250" fill="var(--background)" />
+                <!-- DB Server Box -->
+                <rect x="28" y="42" width="188" height="166" fill="var(--surface-container)" stroke="var(--primary)" stroke-width="2" />
+                <rect x="28" y="42" width="188" height="30" fill="var(--primary)" />
+                <text x="42" y="62" fill="var(--on-primary)" font-family="var(--font-label)" font-size="12" font-weight="600">01 / DB SERVER</text>
+                <text x="42" y="96" fill="var(--on-surface)" font-family="var(--font-body)" font-size="14" font-weight="600">MariaDB 11.5.2.0</text>
+                <text x="42" y="120" fill="var(--on-surface-variant)" font-family="var(--font-body)" font-size="12">Windows 10/11 환경</text>
+                <text x="42" y="142" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">CPU 4Core+ / RAM 8GB+</text>
+                <text x="42" y="162" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">Storage 100GB+ (TTA: 1.5TB)</text>
+                <text x="42" y="186" fill="var(--tertiary)" font-family="var(--font-body)" font-size="12" font-weight="600">조서·공사 통합 DB 관리</text>
+
+                <!-- Network Bus -->
+                <line x1="216" y1="125" x2="310" y2="125" stroke="var(--on-surface)" stroke-width="2" />
+                <line x1="310" y1="74" x2="310" y2="176" stroke="var(--on-surface)" stroke-width="2" />
+                <line x1="310" y1="74" x2="364" y2="74" stroke="var(--on-surface)" stroke-width="2" />
+                <line x1="310" y1="176" x2="364" y2="176" stroke="var(--on-surface)" stroke-width="2" />
+                <rect x="228" y="98" width="70" height="22" fill="var(--primary-container)" />
+                <text x="263" y="113" text-anchor="middle" fill="var(--on-primary-container)" font-family="var(--font-label)" font-size="10" font-weight="600">100Mbps+</text>
+
+                <!-- Client PC 1 -->
+                <rect x="364" y="26" width="248" height="92" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.5" />
+                <text x="380" y="50" fill="var(--primary)" font-family="var(--font-label)" font-size="11" font-weight="600">02 / CLIENT WORKSTATION A</text>
+                <text x="380" y="72" fill="var(--on-surface)" font-family="var(--font-body)" font-size="14" font-weight="600">토지보상관리시스템 v1.0 (PC)</text>
+                <text x="380" y="96" fill="var(--on-surface-variant)" font-family="var(--font-body)" font-size="12">공사 관리 · 토지/지장물 조서 입력 · XLSX 출력</text>
+
+                <!-- Client PC 2 -->
+                <rect x="364" y="132" width="248" height="92" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.5" />
+                <text x="380" y="156" fill="var(--primary)" font-family="var(--font-label)" font-size="11" font-weight="600">03 / CLIENT WORKSTATION B</text>
+                <text x="380" y="178" fill="var(--on-surface)" font-family="var(--font-body)" font-size="14" font-weight="600">토지보상관리시스템 v1.0 (PC)</text>
+                <text x="380" y="202" fill="var(--on-surface-variant)" font-family="var(--font-body)" font-size="12">권한별 동시 접속 · 영농/기타 보상금 조회</text>
+              </svg>
+            </div>
+            <div>
+              <div class="data-table-wrap">
+                <table class="carbon-table" aria-label="조달청 벤처나라 등록 시스템 요구 사양">
+                  <thead>
+                    <tr>
+                      <th scope="col">구분</th>
+                      <th scope="col">권장 및 최소 요구 사양</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row" class="row-key">운영체제(OS)</th>
+                      <td>Windows (웹브라우저 제약 없음)</td>
+                    </tr>
+                    <tr>
+                      <th scope="row" class="row-key">CPU</th>
+                      <td class="mono-num">4Core 이상 (시험환경: Intel Core i7-9700)</td>
+                    </tr>
+                    <tr>
+                      <th scope="row" class="row-key">메모리(RAM)</th>
+                      <td class="mono-num">8GB 이상 (시험환경: 16GB)</td>
+                    </tr>
+                    <tr>
+                      <th scope="row" class="row-key">저장장치 / 데이터</th>
+                      <td class="mono-num">HDD 여유공간 100GB 이상 / 데이터 100GB 이상</td>
+                    </tr>
+                    <tr>
+                      <th scope="row" class="row-key">네트워크 / DB</th>
+                      <td class="mono-num">100Mbps 이상 / MariaDB 11.5.2.0</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Certifications & Procurement -->
+    <section id="certification" class="section-block">
+      <div class="container">
+        <div class="section-head">
+          <span class="mono-kicker">03 / CERTIFICATION &amp; PUBLIC PROCUREMENT</span>
+          <h2>공공 신뢰성을 입증하는 <strong>인증·조달·지식재산권</strong></h2>
+          <p class="section-lead">
+            공감정보시스템 주식회사는 벤처창업기업으로서 조달청 나라장터 벤처나라 등록, 소프트웨어품질인증(GS인증 1등급) 및 시험성적서, 한국저작권위원회 프로그램 저작권 등록을 모두 완료하였습니다.
+          </p>
+        </div>
+
+        <div class="cert-grid">
+          <article class="cert-card reveal-item">
+            <div class="cert-card-top">
+              <div>
+                <span class="mono-kicker">PUBLIC PROCUREMENT</span>
+                <h3>조달청 나라장터 벤처나라</h3>
+              </div>
+              <span class="cert-badge-valid">
+                <i data-lucide="check-circle-2" width="16" height="16" aria-hidden="true"></i>
+                <span>등록 완료</span>
+              </span>
+            </div>
+            <p class="section-lead" style="margin:0;">
+              공공기관이 신뢰하고 구매할 수 있도록 조달청 벤처창업기업 전용 쇼핑몰(벤처나라)에 정식 등록된 제품입니다.
+            </p>
+            <dl class="cert-dl">
+              <div class="cert-dl-row">
+                <dt>등록 상품명</dt>
+                <dd>토지보상관리시스템 v1.0</dd>
+              </div>
+              <div class="cert-dl-row">
+                <dt>물품식별번호</dt>
+                <dd class="mono-num">25697075</dd>
+              </div>
+              <div class="cert-dl-row">
+                <dt>세부품명번호</dt>
+                <dd class="mono-num">43232304010(0)</dd>
+              </div>
+              <div class="cert-dl-row">
+                <dt>기업 구분</dt>
+                <dd>창업기업 · 벤처창업기업제품</dd>
+              </div>
+              <div class="cert-dl-row">
+                <dt>납품·단가</dt>
+                <dd class="mono-num">21,800,000원 (1식 / 1개월)</dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="cert-card reveal-item">
+            <div class="cert-card-top">
+              <div>
+                <span class="mono-kicker">GS CERTIFICATION · TTA TEST</span>
+                <h3>GS인증 1등급 · 시험성적서</h3>
+              </div>
+              <span class="cert-badge-valid">
+                <i data-lucide="check-circle-2" width="16" height="16" aria-hidden="true"></i>
+                <span>결함 0건</span>
+              </span>
+            </div>
+            <p class="section-lead" style="margin:0;">
+              제3자 소프트웨어 시험·인증기관인 소프트웨어시험인증연구소의 엄격한 품질 시험을 통과하여 기술력과 품질을 검증받았습니다.
+            </p>
+            <dl class="cert-dl">
+              <div class="cert-dl-row">
+                <dt>인증·시험</dt>
+                <dd>소프트웨어품질인증(GS 1등급)</dd>
+              </div>
+              <div class="cert-dl-row">
+                <dt>적용 표준</dt>
+                <dd class="mono-num">ISO/IEC 25023 · 25051</dd>
+              </div>
+              <div class="cert-dl-row">
+                <dt>시험 기간</dt>
+                <dd class="mono-num">2024.09.02 – 09.13</dd>
+              </div>
+              <div class="cert-dl-row">
+                <dt>최종 결함내역</dt>
+                <dd>해당 사항 없음 (0건)</dd>
+              </div>
+              <div class="cert-dl-row">
+                <dt>진본 시점확인</dt>
+                <dd class="mono-num">2024-10-08 10:50:33 KST</dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="cert-card reveal-item">
+            <div class="cert-card-top">
+              <div>
+                <span class="mono-kicker">INTELLECTUAL PROPERTY</span>
+                <h3>프로그램 저작권 등록증</h3>
+              </div>
+              <span class="cert-badge-valid">
+                <i data-lucide="check-circle-2" width="16" height="16" aria-hidden="true"></i>
+                <span>권리 등록</span>
+              </span>
+            </div>
+            <p class="section-lead" style="margin:0;">
+              『저작권법』 제53조에 따라 한국저작권위원회에 독자 개발 소프트웨어 저작권을 정식 등록하여 권리를 보호받고 있습니다.
+            </p>
+            <dl class="cert-dl">
+              <div class="cert-dl-row">
+                <dt>등록 번호</dt>
+                <dd class="mono-num">제 C-2024-035403 호</dd>
+              </div>
+              <div class="cert-dl-row">
+                <dt>저작물 제호</dt>
+                <dd>토지보상관리시스템 v1.0</dd>
+              </div>
+              <div class="cert-dl-row">
+                <dt>저작물 종류</dt>
+                <dd>응용프로그램 &gt; 사무관리</dd>
+              </div>
+              <div class="cert-dl-row">
+                <dt>창작연월일</dt>
+                <dd class="mono-num">2024년 08월 16일</dd>
+              </div>
+              <div class="cert-dl-row">
+                <dt>등록연월일</dt>
+                <dd class="mono-num">2024년 10월 07일</dd>
+              </div>
+            </dl>
+          </article>
+        </div>
+
+        <!-- Interactive ISO/IEC 25023·25051 9대 시험항목 검증표 -->
+        <div class="quality-panel reveal-item">
+          <div class="quality-panel-head">
+            <div>
+              <span class="mono-kicker">ISO/IEC 25023:2016 · ISO/IEC 25051:2014 VERIFICATION MATRIX</span>
+              <h3>소프트웨어시험인증연구소 9대 품질 시험결과 상세 조회</h3>
+            </div>
+            <span class="kr-label">각 시험 항목을 선택하여 평가 기준과 시험 결과를 확인하세요.</span>
+          </div>
+
+          <div class="quality-pills" role="group" aria-label="9대 소프트웨어 품질 시험 항목">
+            <button type="button" class="quality-btn is-active" onclick="selectQualityCriterion('functional', this)">5.1 기능적합성</button>
+            <button type="button" class="quality-btn" onclick="selectQualityCriterion('performance', this)">5.2 성능효율성</button>
+            <button type="button" class="quality-btn" onclick="selectQualityCriterion('compatibility', this)">5.3 호환성</button>
+            <button type="button" class="quality-btn" onclick="selectQualityCriterion('usability', this)">5.4 사용성</button>
+            <button type="button" class="quality-btn" onclick="selectQualityCriterion('reliability', this)">5.5 신뢰성</button>
+            <button type="button" class="quality-btn" onclick="selectQualityCriterion('security', this)">5.6 보안성</button>
+            <button type="button" class="quality-btn" onclick="selectQualityCriterion('maintainability', this)">5.7 유지보수성</button>
+            <button type="button" class="quality-btn" onclick="selectQualityCriterion('portability', this)">5.8 이식성</button>
+            <button type="button" class="quality-btn" onclick="selectQualityCriterion('general', this)">5.9 일반적 요구사항</button>
+          </div>
+
+          <div class="quality-detail-box" id="quality-detail-box" aria-live="polite">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Contact & Procurement Inquiry -->
+    <section id="contact" class="section-block">
+      <div class="container">
+        <div class="section-head">
+          <span class="mono-kicker">04 / CONTACT &amp; INQUIRY</span>
+          <h2><strong>도입 문의</strong> 및 기업 연락처</h2>
+          <p class="section-lead">
+            조달청 나라장터 벤처나라를 통한 공공조달 절차, 토지보상관리시스템 v1.0 데모 시연, 맞춤형 소프트웨어 구축 상담을 지원합니다.
+          </p>
+        </div>
+
+        <div class="contact-grid">
+          <div class="contact-card">
+            <span class="mono-kicker">CORPORATE OFFICE</span>
+            <h3>공감정보시스템 주식회사</h3>
+            <ul class="contact-list">
+              <li>
+                <i data-lucide="map-pin" width="18" height="18" aria-hidden="true"></i>
+                <div>
+                  <span class="contact-label">본사 및 사업장 주소</span>
+                  <span class="contact-val">(36753) 경상북도 안동시 충효로 4462, 4층 (정하동)</span>
+                </div>
+              </li>
+              <li>
+                <i data-lucide="phone" width="18" height="18" aria-hidden="true"></i>
+                <div>
+                  <span class="contact-label">대표전화 / 상담 직통</span>
+                  <span class="contact-val mono-num">010-6382-6958</span>
+                </div>
+              </li>
+              <li>
+                <i data-lucide="printer" width="18" height="18" aria-hidden="true"></i>
+                <div>
+                  <span class="contact-label">팩스(FAX)</span>
+                  <span class="contact-val mono-num">054-856-7563</span>
+                </div>
+              </li>
+              <li>
+                <i data-lucide="mail" width="18" height="18" aria-hidden="true"></i>
+                <div>
+                  <span class="contact-label">대표 이메일</span>
+                  <span class="contact-val mono-num">kwonook63@naver.com</span>
+                </div>
+              </li>
+              <li>
+                <i data-lucide="shopping-bag" width="18" height="18" aria-hidden="true"></i>
+                <div>
+                  <span class="contact-label">조달청 벤처나라 식별정보</span>
+                  <span class="contact-val mono-num">물품식별번호 25697075 / 세부품명 43232304010(0)</span>
+                </div>
+              </li>
+            </ul>
+            <div class="deploy-note">
+              <strong>웹 아키텍처 안내:</strong> 본 공식 홈페이지는 GitHub 저장소(<span class="mono-num">github.com/jcshim/gonggam</span>)와 Vercel 배포 환경에 최적화된 순수 정적 HTML/CSS/JavaScript 구조로 작성되었습니다.
+            </div>
+          </div>
+
+          <div class="form-card">
+            <span class="mono-kicker">INQUIRY COMPOSER</span>
+            <h3>도입·조달 상담 요청서 작성</h3>
+            <form id="inquiry-form" onsubmit="handleInquirySubmit(event)" novalidate>
+              <div class="form-grid">
+                <div class="field-group">
+                  <label class="field-label" for="inq-org">기관 / 기업명</label>
+                  <input class="field-input" id="inq-org" name="org" type="text" placeholder="예: ○○시청 건설과 / △△엔지니어링" required>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="inq-contact">담당자 성함 및 연락처</label>
+                  <input class="field-input" id="inq-contact" name="contact" type="text" placeholder="예: 홍길동 주무관 / 010-0000-0000" required>
+                </div>
+                <div class="field-group is-full">
+                  <label class="field-label" for="inq-type">문의 유형</label>
+                  <select class="field-select" id="inq-type" name="type">
+                    <option value="벤처나라 조달 구매 문의">조달청 벤처나라 조달 구매 및 계약 문의 (물품식별번호 25697075)</option>
+                    <option value="토지보상관리시스템 v1.0 데모·도입 상담">토지보상관리시스템 v1.0 기능 시연 및 도입 상담</option>
+                    <option value="기술지원 및 라이선스 갱신">설치 환경(MariaDB)·기술지원 및 라이선스 문의</option>
+                    <option value="기타 기업 협업 문의">공공·행정 소프트웨어 개발 협업 및 기타 문의</option>
+                  </select>
+                </div>
+                <div class="field-group is-full">
+                  <label class="field-label" for="inq-message">상세 문의 내용</label>
+                  <textarea class="field-textarea" id="inq-message" name="message" placeholder="도입 예정 시기, 사용자 수(PC 대수), 희망 상담 일정 등을 입력해 주세요." required></textarea>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="submit" class="btn btn-primary">
+                  <span>상담 요청서 생성</span>
+                  <i data-lucide="file-text" width="18" height="18" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="resetInquiryForm()">
+                  <span>입력 초기화</span>
+                </button>
+              </div>
+            </form>
+
+            <div id="inquiry-feedback" class="form-feedback" role="status" aria-live="polite">
+              <div id="inquiry-feedback-title" style="font-weight:600;"></div>
+              <div id="inquiry-feedback-body"></div>
+              <pre id="inquiry-draft-preview" class="draft-preview" style="display:none;"></pre>
+              <div id="inquiry-copy-row" class="btn-row" style="display:none; margin-top: var(--space-sm);">
+                <button type="button" class="btn btn-secondary btn-compact" onclick="copyInquiryDraft()">
+                  <span>요청서 텍스트 복사</span>
+                  <i data-lucide="copy" width="16" height="16" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <p class="footer-title">공감정보시스템 주식회사 (GONGGAM INFORMATION SYSTEM CO., LTD.)</p>
+        <p class="footer-meta">대표자: 권오경 | 설립일: 2024년 4월 3일 | 사업자등록번호: 653-87-02991 | 법인등록번호: 171111-0059056</p>
+        <p class="footer-meta">주소: (36753) 경상북도 안동시 충효로 4462, 4층 (정하동) | TEL: 010-6382-6958 | FAX: 054-856-7563 | E-mail: kwonook63@naver.com</p>
+      </div>
+      <div>
+        <p class="footer-title">인증·조달 및 출처 안내</p>
+        <p class="footer-sources">
+          본 기업 홈페이지의 제품 사양, 품질 시험 결과 및 조달 정보는 한국저작권위원회 저작권등록증(제 C-2024-035403 호), 소프트웨어시험인증연구소 시험성적서 및 소프트웨어품질인증서(GS인증 1등급), 조달청 나라장터 벤처나라 등록 정보(물품식별번호 25697075)를 근거로 작성되었습니다.
+        </p>
+        <p class="footer-sources">© 2024–2026 공감정보시스템 주식회사. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const productModules = {
+      records: {
+        kicker: `MODULE 01 / COMPENSATION RECORDS`,
+        title: `조서 데이터 관리 (5개 핵심 기능)`,
+        summary: `토지·지장물·영농·기타 보상 조서 데이터를 구조화하여 관리하고, 모든 조회 및 산정 결과를 엑셀(.xlsx) 문서로 즉시 변환합니다.`,
+        rows: [
+          {
+            name: `토지 기초자료 조서 데이터 관리`,
+            desc: `소재지, 지적(당초/분할), 지목, 면적(편입/영농), 감정평가, 보상금 등을 입력·수정·삭제하고 파일(.xlsx)로 문서화하는 기능`
+          },
+          {
+            name: `지장물 등 기초자료 조서 데이터 관리`,
+            desc: `소재지, 지번(당초/분할), 물건 정보(종류, 규격, 수량, 단가), 감정평가, 보상금 등을 관리하고 파일(.xlsx)로 문서화하는 기능`
+          },
+          {
+            name: `영농 데이터 조회`,
+            desc: `'토지 기초자료 조서'에서 지목 데이터가 '전', '답', '과수'인 대상만 자동 추출하여 표시하고 파일(.xlsx)로 문서화하는 기능`
+          },
+          {
+            name: `기타 데이터 관리`,
+            desc: `이주정착금, 주거이전비, 이사비, 기타 보상금(영업, 폐업, 휴업) 등을 관리하고 파일(.xlsx)로 문서화하는 기능`
+          },
+          {
+            name: `테이블 행 관리`,
+            desc: `조서 데이터 입력 및 편집 과정에서 테이블의 행을 유연하게 추가하거나 삭제하는 기능`
+          }
+        ]
+      },
+      project: {
+        kicker: `MODULE 02 / PROJECT MANAGEMENT`,
+        title: `공사 관리 (4개 핵심 기능)`,
+        summary: `다수의 보상 사업 및 공사를 독립적인 관리 단위로 등록하고, 공사별 조서 데이터를 체계적으로 분리·조회합니다.`,
+        rows: [
+          {
+            name: `공사명 추가`,
+            desc: `신규 토지보상 대상 사업 또는 공사명을 시스템에 신규 등록하는 기능`
+          },
+          {
+            name: `공사명 수정`,
+            desc: `등록된 공사 중 선택한 공사명 및 기본 사업 정보를 수정하는 기능`
+          },
+          {
+            name: `공사명 삭제`,
+            desc: `종료되거나 불필요한 선택 공사명을 안전하게 삭제하는 기능`
+          },
+          {
+            name: `공사명 조회`,
+            desc: `데이터베이스에 등록된 전체 공사 목록을 실시간으로 검색 및 조회하는 기능`
+          }
+        ]
+      },
+      security: {
+        kicker: `MODULE 03 / ACCESS CONTROL & ENVIRONMENT`,
+        title: `사용자 인증 및 TTA 검증 운영 환경`,
+        summary: `권한 종류 및 수준에 따른 데이터 접근 통제를 적용하며, Windows PC와 MariaDB 서버 간 안정적인 운영을 지원합니다.`,
+        rows: [
+          {
+            name: `로그인 및 로그아웃`,
+            desc: `허가된 사용자 계정으로 프로그램에 로그인 및 로그아웃하여 무분별한 조서 열람을 차단하는 기능`
+          },
+          {
+            name: `권한 기반 데이터 접근 통제`,
+            desc: `TTA 보안성 시험(Wireshark 4.2.4 점검 포함)을 통해 검증된 사용자 인증 및 권한별 접근 제어`
+          },
+          {
+            name: `데이터베이스 연동 구조`,
+            desc: `MariaDB 11.5.2.0 기반 서버와 PC 프로그램 간 100Mbps+ 네트워크 환경에서 실시간 데이터 동기화`
+          },
+          {
+            name: `직관적 사용자 매뉴얼 제공`,
+            desc: `장애 원인 진단 및 문제 해결 절차가 상세히 수록된 제품설명서 및 사용자 취급설명서 일괄 제공`
+          }
+        ]
+      }
+    };
+
+    const qualityCriteria = {
+      functional: {
+        code: `5.1`,
+        name: `기능적합성 (Functional Suitability)`,
+        standard: `지정된 조건에서 요구되는 기능을 정확히 제공하는 정도`,
+        outcome: `공사 관리(추가·수정·삭제·조회) 및 토지·지장물·영농·기타 조서 데이터 관리 및 XLSX 문서화 기능이 전 항목 정상 동작함을 확인함.`
+      },
+      performance: {
+        code: `5.2`,
+        name: `성능효율성 (Performance Efficiency)`,
+        standard: `지정된 조건에서 사용되는 자원(CPU·메모리)의 양에 따라 제공되는 성능의 정도`,
+        outcome: `Performance Logs and Alerts 도구로 측정한 결과, 명시된 시험환경에서 CPU 사용률 및 메모리 사용량이 적절한 수준으로 유지됨.`
+      },
+      compatibility: {
+        code: `5.3`,
+        name: `호환성 (Compatibility)`,
+        standard: `동일한 하드웨어 및 소프트웨어 환경을 공유하며 타 소프트웨어와 충돌 없이 구동되는 정도`,
+        outcome: `Windows 10 Pro (64bit) 환경에서 일반 응용 프로그램 및 MariaDB 11.5.2.0과 충돌 없이 안정적으로 구동됨을 확인함.`
+      },
+      usability: {
+        code: `5.4`,
+        name: `사용성 (Usability)`,
+        standard: `지정된 사용 상황에서 효과성, 효율성 및 만족도를 가지고 목표를 달성할 수 있는 정도`,
+        outcome: `상세한 사용자 취급설명서와 직관적인 화면 인터페이스를 갖추어 실무자의 제품 사용 편의성이 우수함.`
+      },
+      reliability: {
+        code: `5.5`,
+        name: `신뢰성 (Reliability)`,
+        standard: `정해진 기간 동안 지정된 조건에서 소프트웨어가 요구되는 기능을 안정적으로 수행하는 정도`,
+        outcome: `일정 운영시간 동안 프로그램에 치명적인 영향을 미치는 중대 결함이 발견되지 않았으며 최종 결함내역 0건으로 판정됨.`
+      },
+      security: {
+        code: `5.6`,
+        name: `보안성 (Security)`,
+        standard: `허용된 권한의 종류 및 수준에 적합하게 데이터에 접근할 수 있도록 정보와 데이터를 보호하는 정도`,
+        outcome: `Wireshark 4.2.4 보안시험 도구를 활용한 점검 결과, 권한 종류 및 수준에 따라 데이터 접근 통제와 사용자 인증이 적절히 이루어짐.`
+      },
+      maintainability: {
+        code: `5.7`,
+        name: `유지보수성 (Maintainability)`,
+        standard: `유지보수자가 소프트웨어를 변경하고 장애를 진단할 수 있는 효과성과 효율성의 정도`,
+        outcome: `프로그램 사용 도중 발생할 수 있는 문제에 대해 원인 진단 및 문제 해결을 위한 정보가 사용자 매뉴얼에 체계적으로 기술됨.`
+      },
+      portability: {
+        code: `5.8`,
+        name: `이식성 (Portability)`,
+        standard: `소프트웨어가 다른 하드웨어, 소프트웨어 등의 환경으로 옮겨져 설치·구동될 수 있는 정도`,
+        outcome: `명시된 시험환경(DB 서버 및 복수 클라이언트 PC)에서 프로그램이 무리 없이 설치 및 정상 구동됨을 확인함.`
+      },
+      general: {
+        code: `5.9`,
+        name: `일반적 요구사항 (General Requirements)`,
+        standard: `제품 식별, 버전 표기, 품질 특성별 정보 및 문서를 충실히 제공하는 정도`,
+        outcome: `제품명(토지보상관리시스템 v1.0) 및 버전 식별 정보와 품질 특성별 안내가 사용자 매뉴얼에 명확히 기술됨.`
+      }
+    };
+
+    function selectProductModule(key) {
+      const mod = productModules[key];
+      const panel = document.getElementById('product-module-panel');
+      if (!mod || !panel) return;
+
+      const tabs = ['records', 'project', 'security'];
+      tabs.forEach(function (t) {
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (btn) {
+          const active = t === key;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        }
+      });
+
+      const rowsHtml = mod.rows.map(function (r) {
+        return `
+          <tr>
+            <th scope="row" class="row-key">${r.name}</th>
+            <td>${r.desc}</td>
+          </tr>
+        `;
+      }).join('');
+
+      panel.innerHTML = `
+        <div class="explorer-panel-head">
+          <div>
+            <span class="mono-kicker">${mod.kicker}</span>
+            <h4>${mod.title}</h4>
+          </div>
+          <span class="status-tag">시험성적서 첨부1 검증 항목</span>
+        </div>
+        <p style="margin: 0 0 var(--space-md); color: var(--on-surface-variant);">${mod.summary}</p>
+        <div class="data-table-wrap">
+          <table class="carbon-table" aria-label="${mod.title} 세부 기능 목록">
+            <thead>
+              <tr>
+                <th scope="col">기능 구분</th>
+                <th scope="col">세부 기능 설명</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function selectQualityCriterion(key, btnEl) {
+      const item = qualityCriteria[key];
+      const box = document.getElementById('quality-detail-box');
+      if (!item || !box) return;
+
+      const allBtns = document.querySelectorAll('.quality-btn');
+      allBtns.forEach(function (b) {
+        b.classList.remove('is-active');
+      });
+      if (btnEl) {
+        btnEl.classList.add('is-active');
+      }
+
+      box.innerHTML = `
+        <div>
+          <span class="mono-kicker">CRITERION ${item.code}</span>
+          <h4>${item.name}</h4>
+          <p>${item.standard}</p>
+        </div>
+        <div class="quality-result-badge">
+          <div class="quality-status-line">
+            <i data-lucide="check-circle-2" width="18" height="18" aria-hidden="true"></i>
+            <span>TTA 시험결과: 적합 (최종 결함 0건)</span>
+          </div>
+          <p style="margin:0; font-size:0.9rem; color:var(--on-surface);">${item.outcome}</p>
+        </div>
+      `;
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function toggleMobileMenu() {
+      const drawer = document.getElementById('mobile-nav-drawer');
+      const btn = document.getElementById('mobile-menu-toggle');
+      if (!drawer || !btn) return;
+      const isOpen = drawer.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    }
+
+    function closeMobileMenu() {
+      const drawer = document.getElementById('mobile-nav-drawer');
+      const btn = document.getElementById('mobile-menu-toggle');
+      if (!drawer || !btn) return;
+      drawer.classList.remove('is-open');
+      btn.setAttribute('aria-expanded', 'false');
+    }
+
+    let lastDraftText = ``;
+
+    function handleInquirySubmit(event) {
+      event.preventDefault();
+      const orgEl = document.getElementById('inq-org');
+      const contactEl = document.getElementById('inq-contact');
+      const typeEl = document.getElementById('inq-type');
+      const msgEl = document.getElementById('inq-message');
+      const fb = document.getElementById('inquiry-feedback');
+      const fbTitle = document.getElementById('inquiry-feedback-title');
+      const fbBody = document.getElementById('inquiry-feedback-body');
+      const preview = document.getElementById('inquiry-draft-preview');
+      const copyRow = document.getElementById('inquiry-copy-row');
+
+      if (!orgEl || !contactEl || !typeEl || !msgEl || !fb || !fbTitle || !fbBody || !preview || !copyRow) {
+        return;
+      }
+
+      [orgEl, contactEl, msgEl].forEach(function (el) {
+        el.classList.remove('is-error');
+      });
+
+      const org = orgEl.value.trim();
+      const contact = contactEl.value.trim();
+      const type = typeEl.value;
+      const message = msgEl.value.trim();
+
+      const missing = [];
+      if (!org) {
+        orgEl.classList.add('is-error');
+        missing.push(`기관/기업명`);
+      }
+      if (!contact) {
+        contactEl.classList.add('is-error');
+        missing.push(`담당자 성함 및 연락처`);
+      }
+      if (message.length < 5) {
+        msgEl.classList.add('is-error');
+        missing.push(`상세 문의 내용(5자 이상)`);
+      }
+
+      fb.classList.add('is-visible');
+      if (missing.length > 0) {
+        fb.classList.remove('is-success');
+        fb.classList.add('is-error');
+        fbTitle.textContent = `필수 입력 항목을 확인해 주세요.`;
+        fbBody.textContent = `누락 또는 보완 필요 항목: ${missing.join(', ')}. 해당 항목을 입력한 뒤 다시 상담 요청서를 생성해 주세요.`;
+        preview.style.display = 'none';
+        copyRow.style.display = 'none';
+        return;
+      }
+
+      lastDraftText = `[공감정보시스템 주식회사 도입·조달 상담 요청]\n- 기관/기업명: ${org}\n- 담당자/연락처: ${contact}\n- 문의 유형: ${type}\n- 상세 내용: ${message}\n- 접수처: kwonook63@naver.com / 010-6382-6958 (벤처나라 물품식별번호 25697075)`;
+
+      fb.classList.remove('is-error');
+      fb.classList.add('is-success');
+      fbTitle.textContent = `상담 요청서 초안이 생성되었습니다.`;
+      fbBody.textContent = `정적 웹사이트 환경에서는 외부 서버로 자동 전송되지 않습니다. 아래 생성된 요청서 내용을 복사하여 대표 이메일(kwonook63@naver.com) 또는 전화(010-6382-6958)로 전달해 주세요.`;
+      preview.textContent = lastDraftText;
+      preview.style.display = 'block';
+      copyRow.style.display = 'flex';
+    }
+
+    function copyInquiryDraft() {
+      const fbBody = document.getElementById('inquiry-feedback-body');
+      if (!lastDraftText || !fbBody) return;
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(lastDraftText).then(function () {
+          fbBody.textContent = `요청서 텍스트가 클립보드에 복사되었습니다. 대표 이메일(kwonook63@naver.com)에 붙여넣어 발송해 주세요.`;
+        }).catch(function () {
+          fbBody.textContent = `자동 복사가 제한된 환경입니다. 아래 요청서 영역의 텍스트를 직접 선택하여 복사해 주세요.`;
+        });
+      } else {
+        fbBody.textContent = `자동 복사가 지원되지 않는 브라우저입니다. 아래 요청서 텍스트를 직접 선택하여 복사해 주세요.`;
+      }
+    }
+
+    function resetInquiryForm() {
+      const form = document.getElementById('inquiry-form');
+      const fb = document.getElementById('inquiry-feedback');
+      const preview = document.getElementById('inquiry-draft-preview');
+      const copyRow = document.getElementById('inquiry-copy-row');
+      if (form) form.reset();
+      document.querySelectorAll('.field-input, .field-textarea').forEach(function (el) {
+        el.classList.remove('is-error');
+      });
+      if (fb) {
+        fb.classList.remove('is-visible', 'is-error', 'is-success');
+      }
+      if (preview) preview.style.display = 'none';
+      if (copyRow) copyRow.style.display = 'none';
+      lastDraftText = ``;
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      selectProductModule('records');
+      const defaultQualityBtn = document.querySelector('.quality-btn');
+      selectQualityCriterion('functional', defaultQualityBtn);
+
+      const menuBtn = document.getElementById('mobile-menu-toggle');
+      if (menuBtn) {
+        menuBtn.addEventListener('click', toggleMobileMenu);
+      }
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+
+      if ('IntersectionObserver' in window) {
+        const items = document.querySelectorAll('.reveal-item');
+        items.forEach(function (el) {
+          el.classList.add('is-pending');
+        });
+        const observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.remove('is-pending');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.1 });
+        items.forEach(function (el) {
+          observer.observe(el);
+        });
+      }
+    });
+  </script>
+</body>
+</html>
