@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>공감정보시스템(주) | 토지 보상 프로그램 · 공간정보 솔루션</title>
+
+  <!-- Pretendard & Noto Sans KR 웹폰트 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', 'Noto Sans KR', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              DEFAULT: '#1B365D',
+              dark: '#122644',
+              light: '#2A4D7F',
+            },
+            brand: {
+              DEFAULT: '#4F46E5',
+              dark: '#3730A3',
+              soft: '#EEF2FF',
+            },
+            coolbg: '#F6F8FC',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+    }
+
+    /* 히어로 슬라이드 전환 및 미세 줌 효과 */
+    .hero-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 1;
+    }
+    .hero-slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 2;
+    }
+    .hero-slide-img {
+      transform: scale(1.06);
+      transition: transform 6.5s ease-out;
+    }
+    .hero-slide.active .hero-slide-img {
+      transform: scale(1);
+    }
+    .hero-text-box {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.75s ease 0.2s, transform 0.75s ease 0.2s;
+    }
+    .hero-slide.active .hero-text-box {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 네비게이션 활성 밑줄 */
+    .nav-link {
+      position: relative;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -6px;
+      height: 2.5px;
+      background-color: #4F46E5;
+      border-radius: 9999px;
+      transform: scaleX(0);
+      transition: transform 0.25s ease;
+    }
+    .nav-link.active {
+      color: #1B365D;
+      font-weight: 700;
+    }
+    .nav-link.active::after,
+    .nav-link:hover::after {
+      transform: scaleX(1);
+    }
+
+    /* 슬라이드 오버 드로어 */
+    .drawer-panel {
+      transform: translateX(100%);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .drawer-open .drawer-panel {
+      transform: translateX(0);
+    }
+
+    /* 토스트 알림 */
+    .toast-enter {
+      opacity: 0;
+      transform: translate(-50%, 16px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .toast-enter.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body class="bg-white text-slate-800 antialiased overflow-x-hidden">
+
+  <!-- ==================== 상단 고정 헤더 (76px) ==================== -->
+  <header class="fixed top-0 left-0 right-0 z-40 h-[76px] bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+
+      <!-- 좌측: 공감정보시스템(주) 로고 -->
+      <button type="button"
+              onclick="switchView('home')"
+              class="flex items-center gap-3 text-left focus:outline-none group"
+              aria-label="공감정보시스템(주) 홈으로 이동">
+        <!-- 명함의 '공감' 기하학 엠블럼 오마주 SVG -->
+        <svg width="42" height="42" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0 transition-transform duration-200 group-hover:scale-105">
+          <!-- 파란색 ㄱ 획 -->
+          <path d="M8 12H26V22" stroke="#2563EB" stroke-width="3.4" stroke-linecap="square" stroke-linejoin="miter" />
+          <!-- 초록색 우측 세로/상단 획 -->
+          <path d="M32 12H38M32 12V22" stroke="#16A34A" stroke-width="3.4" stroke-linecap="square" />
+          <!-- 차콜색 중앙 가로 기준선 -->
+          <path d="M8 22H40" stroke="#1E293B" stroke-width="3.2" stroke-linecap="square" />
+          <!-- 좌측 하단 원형 ㅇ -->
+          <circle cx="15" cy="33" r="6.2" stroke="#1E293B" stroke-width="3.2" />
+          <!-- 우측 하단 초록 사각형 ㅁ -->
+          <rect x="25.5" y="27.2" width="13.5" height="11.6" stroke="#16A34A" stroke-width="3.2" />
+        </svg>
+        <div class="flex flex-col leading-tight">
+          <span class="text-[10px] font-bold tracking-[0.18em] text-brand uppercase">SINCE 2024</span>
+          <span class="text-lg sm:text-[19px] font-extrabold tracking-tight text-navy">공감정보시스템(주)</span>
+        </div>
+      </button>
+
+      <!-- 중앙: 메인 네비게이션 -->
+      <nav class="hidden md:flex items-center gap-10" aria-label="주 메뉴">
+        <button type="button" data-nav="home" onclick="switchView('home')" class="nav-link active text-[15px] font-medium text-slate-600 hover:text-navy transition-colors py-1">
+          홈
+        </button>
+        <button type="button" data-nav="team" onclick="switchView('team')" class="nav-link text-[15px] font-medium text-slate-600 hover:text-navy transition-colors py-1">
+          구성원 소개
+        </button>
+        <button type="button" data-nav="program" onclick="switchView('program')" class="nav-link text-[15px] font-medium text-slate-600 hover:text-navy transition-colors py-1">
+          토지보상 프로그램
+        </button>
+      </nav>
+
+      <!-- 우측: 도입 문의하기 CTA + 햄버거 메뉴 -->
+      <div class="flex items-center gap-3">
+        <button type="button"
+                onclick="openContactModal()"
+                class="hidden sm:inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-navy hover:bg-brand text-white text-sm font-semibold shadow-sm hover:shadow transition-all duration-200 focus:outline-none">
+          <span>도입 문의하기</span>
+          <span aria-hidden="true">→</span>
+        </button>
+
+        <button type="button"
+                onclick="toggleDrawer(true)"
+                class="p-2.5 rounded-lg text-navy hover:bg-slate-100 transition-colors focus:outline-none"
+                aria-label="전체 메뉴 열기">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 슬라이드 오버 네비게이션 드로어 ==================== -->
+  <div id="navDrawer" class="fixed inset-0 z-50 hidden" aria-hidden="true">
+    <div onclick="toggleDrawer(false)" class="absolute inset-0 bg-slate-900/45 backdrop-blur-xs transition-opacity"></div>
+    <aside class="drawer-panel absolute top-0 right-0 h-full w-80 max-w-[85vw] bg-white shadow-2xl flex flex-col justify-between p-6">
+      <div>
+        <div class="flex items-center justify-between pb-5 border-b border-slate-100">
+          <div>
+            <p class="text-[10px] font-bold tracking-[0.18em] text-brand">SINCE 2024</p>
+            <p class="text-lg font-extrabold text-navy">공감정보시스템(주)</p>
+          </div>
+          <button type="button" onclick="toggleDrawer(false)" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-navy" aria-label="메뉴 닫기">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <nav class="mt-6 flex flex-col gap-2">
+          <button type="button" data-drawer-nav="home" onclick="switchView('home'); toggleDrawer(false);" class="flex items-center justify-between px-4 py-3.5 rounded-xl text-left text-base font-semibold text-navy bg-brand-soft transition-colors">
+            <span>홈</span>
+            <span class="text-xs text-brand">Main</span>
+          </button>
+          <button type="button" data-drawer-nav="team" onclick="switchView('team'); toggleDrawer(false);" class="flex items-center justify-between px-4 py-3.5 rounded-xl text-left text-base font-medium text-slate-700 hover:bg-slate-50 transition-colors">
+            <span>구성원 소개</span>
+            <span class="text-xs text-slate-400">About</span>
+          </button>
+          <button type="button" data-drawer-nav="program" onclick="switchView('program'); toggleDrawer(false);" class="flex items-center justify-between px-4 py-3.5 rounded-xl text-left text-base font-medium text-slate-700 hover:bg-slate-50 transition-colors">
+            <span>토지보상 프로그램</span>
+            <span class="text-xs text-slate-400">Solution</span>
+          </button>
+        </nav>
+
+        <div class="mt-6 pt-6 border-t border-slate-100">
+          <button type="button"
+                  onclick="toggleDrawer(false); openContactModal();"
+                  class="w-full py-3 px-4 rounded-xl bg-navy hover:bg-brand text-white text-sm font-semibold shadow-sm transition-colors">
+            도입 문의하기 →
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-5 border-t border-slate-100 text-xs text-slate-500 space-y-1.5">
+        <p class="font-semibold text-navy">공감정보시스템(주) · 대표이사 권오경</p>
+        <p>전화: 010-6382-6958</p>
+        <p>이메일: kwonook63@naver.com</p>
+        <p class="pt-1 text-[11px] text-slate-400">GS인증 1등급 · 저작권 등록</p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==================== 메인 컨텐츠 래퍼 ==================== -->
+  <main class="pt-[76px]">
+
+    <!-- ========================================================== -->
+    <!-- VIEW 1: 홈 (메인 페이지 — 풀스크린 히어로 슬라이드 + 슬림 푸터) -->
+    <!-- ========================================================== -->
+    <section id="view-home" class="block">
+      <div id="heroSlider"
+           class="relative w-full h-[calc(100vh-76px)] min-h-[600px] overflow-hidden bg-navy-dark select-none"
+           role="region"
+           aria-roledescription="carousel"
+           aria-label="공감정보시스템 주요 비전 슬라이드">
+
+        <!-- 슬라이드 1 -->
+        <div class="hero-slide active" style="background: linear-gradient(135deg, #1B365D 0%, #2C5282 55%, #1E293B 100%);">
+          <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1920&q=85"
+               alt="따뜻한 햇살 아래 함께 웃으며 소통하는 사람들"
+               onerror="this.style.display='none'"
+               class="hero-slide-img w-full h-full object-cover object-center" />
+          <div class="absolute inset-0 bg-gradient-to-b from-slate-950/45 via-slate-950/40 to-slate-950/60"></div>
+          <div class="absolute inset-0 flex items-center justify-center px-6 sm:px-16 text-center">
+            <div class="hero-text-box max-w-4xl">
+              <h1 class="text-3xl sm:text-5xl lg:text-[54px] font-extrabold text-white tracking-tight leading-snug drop-shadow-[0_4px_16px_rgba(0,0,0,0.45)]">
+                "모두가 공감할 수 있는 사회를 위해"
+              </h1>
+              <p class="mt-4 sm:mt-5 text-base sm:text-xl lg:text-2xl font-medium text-white/90 tracking-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.4)]">
+                사람과 현장을 잇는 따뜻한 기술, 공감정보시스템(주)
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 슬라이드 2 -->
+        <div class="hero-slide" style="background: linear-gradient(135deg, #1E3A5F 0%, #3730A3 60%, #1E293B 100%);">
+          <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1920&q=85"
+               alt="밝고 쾌적한 현대적 업무 공간"
+               onerror="this.style.display='none'"
+               class="hero-slide-img w-full h-full object-cover object-center" />
+          <div class="absolute inset-0 bg-gradient-to-b from-slate-950/45 via-slate-950/45 to-slate-950/60"></div>
+          <div class="absolute inset-0 flex items-center justify-center px-6 sm:px-16 text-center">
+            <div class="hero-text-box max-w-4xl">
+              <h2 class="text-3xl sm:text-5xl lg:text-[54px] font-extrabold text-white tracking-tight leading-snug drop-shadow-[0_4px_16px_rgba(0,0,0,0.45)]">
+                "직원 모두가 편안한 삶을 위해"
+              </h2>
+              <p class="mt-4 sm:mt-5 text-base sm:text-xl lg:text-2xl font-medium text-white/90 tracking-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.4)]">
+                반복되는 행정의 부담을 덜어주는 스마트한 업무 환경
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 슬라이드 3 -->
+        <div class="hero-slide" style="background: linear-gradient(135deg, #0F172A 0%, #312E81 55%, #1E3A8A 100%);">
+          <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1920&q=85"
+               alt="사람과 기술이 함께 협업하며 성장하는 모습"
+               onerror="this.style.display='none'"
+               class="hero-slide-img w-full h-full object-cover object-center" />
+          <div class="absolute inset-0 bg-gradient-to-b from-slate-950/50 via-slate-950/45 to-slate-950/65"></div>
+          <div class="absolute inset-0 flex items-center justify-center px-6 sm:px-16 text-center">
+            <div class="hero-text-box max-w-4xl">
+              <h2 class="text-3xl sm:text-5xl lg:text-[54px] font-extrabold text-white tracking-tight leading-snug drop-shadow-[0_4px_16px_rgba(0,0,0,0.45)]">
+                "사람과 AI가 함께 성장하는 사회를 위해"
+              </h2>
+              <p class="mt-4 sm:mt-5 text-base sm:text-xl lg:text-2xl font-medium text-white/90 tracking-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.4)]">
+                공공 현장의 노하우와 미래 기술이 조화를 이루는 디지털 혁신
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 슬라이드 4 -->
+        <div class="hero-slide" style="background: linear-gradient(135deg, #1B365D 0%, #4338CA 50%, #0F766E 100%);">
+          <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=85"
+               alt="희망찬 황금빛 햇살이 비추는 평화로운 자연 풍경"
+               onerror="this.style.display='none'"
+               class="hero-slide-img w-full h-full object-cover object-center" />
+          <div class="absolute inset-0 bg-gradient-to-b from-slate-950/40 via-slate-950/35 to-slate-950/55"></div>
+          <div class="absolute inset-0 flex items-center justify-center px-6 sm:px-16 text-center">
+            <div class="hero-text-box max-w-4xl">
+              <h2 class="text-3xl sm:text-5xl lg:text-[54px] font-extrabold text-white tracking-tight leading-snug drop-shadow-[0_4px_16px_rgba(0,0,0,0.45)]">
+                "모두가 행복한 그날을 위해"
+              </h2>
+              <p class="mt-4 sm:mt-5 text-base sm:text-xl lg:text-2xl font-medium text-white/90 tracking-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.4)]">
+                신뢰할 수 있는 공간정보 솔루션으로 더 나은 내일을 만들어 갑니다
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 좌/우 반투명 사각 화살표 컨트롤 (레퍼런스 스타일) -->
+        <button type="button"
+                id="heroPrevBtn"
+                class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center bg-black/35 hover:bg-black/60 text-white/90 hover:text-white rounded-sm transition-colors focus:outline-none"
+                aria-label="이전 슬라이드">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+
+        <button type="button"
+                id="heroNextBtn"
+                class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center bg-black/35 hover:bg-black/60 text-white/90 hover:text-white rounded-sm transition-colors focus:outline-none"
+                aria-label="다음 슬라이드">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+
+        <!-- 하단 중앙 가로 대시 인디케이터 (4개) -->
+        <div class="absolute bottom-7 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2.5" role="tablist" aria-label="슬라이드 선택">
+          <button type="button" data-slide-dot="0" class="w-8 h-1 rounded-full bg-white transition-all duration-300 focus:outline-none" aria-label="1번 슬라이드"></button>
+          <button type="button" data-slide-dot="1" class="w-6 h-1 rounded-full bg-white/45 hover:bg-white/75 transition-all duration-300 focus:outline-none" aria-label="2번 슬라이드"></button>
+          <button type="button" data-slide-dot="2" class="w-6 h-1 rounded-full bg-white/45 hover:bg-white/75 transition-all duration-300 focus:outline-none" aria-label="3번 슬라이드"></button>
+          <button type="button" data-slide-dot="3" class="w-6 h-1 rounded-full bg-white/45 hover:bg-white/75 transition-all duration-300 focus:outline-none" aria-label="4번 슬라이드"></button>
+        </div>
+      </div>
+
+      <!-- 메인 하단 초슬림 1줄 회사 정보 바 -->
+      <footer class="bg-slate-900 text-slate-300 text-xs sm:text-[13px] py-3.5 px-4 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+          <div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1">
+            <span class="font-bold text-white">공감정보시스템(주)</span>
+            <span class="text-slate-500">|</span>
+            <span>대표이사 권오경</span>
+            <span class="text-slate-500">|</span>
+            <span>전화 010-6382-6958</span>
+            <span class="text-slate-500">|</span>
+            <span>이메일 kwonook63@naver.com</span>
+          </div>
+          <div class="text-slate-400">
+            GS인증 1등급 · 저작권 등록
+          </div>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- VIEW 2: 구성원 소개 (서브 페이지)                             -->
+    <!-- ========================================================== -->
+    <section id="view-team" class="hidden bg-coolbg min-h-[calc(100vh-76px)]">
+      <!-- 서브 페이지 헤더 배너 -->
+      <div class="bg-gradient-to-r from-navy-dark via-navy to-brand-dark text-white py-14 sm:py-18 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-6xl mx-auto">
+          <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-semibold tracking-wider mb-3">
+            ABOUT US
+          </span>
+          <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">구성원 소개</h1>
+          <p class="mt-3 text-base sm:text-lg text-slate-200 max-w-2xl leading-relaxed">
+            공공 행정 현장의 오랜 경험과 공간정보 전문성을 바탕으로 신뢰할 수 있는 솔루션을 만듭니다.
+          </p>
+        </div>
+      </div>
+
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-12">
+
+        <!-- 대표이사 프로필 카드 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12">
+
+            <!-- 좌측: 엠블럼 & 직함 배지 영역 -->
+            <div class="lg:col-span-4 bg-gradient-to-br from-slate-50 via-brand-soft/40 to-slate-100 p-8 sm:p-10 flex flex-col items-center justify-center text-center border-b lg:border-b-0 lg:border-r border-slate-200/80">
+              <div class="w-24 h-24 rounded-2xl bg-white shadow-md border border-slate-200/80 flex items-center justify-center mb-5">
+                <svg width="56" height="56" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M8 12H26V22" stroke="#2563EB" stroke-width="3.4" stroke-linecap="square" />
+                  <path d="M32 12H38M32 12V22" stroke="#16A34A" stroke-width="3.4" stroke-linecap="square" />
+                  <path d="M8 22H40" stroke="#1E293B" stroke-width="3.2" stroke-linecap="square" />
+                  <circle cx="15" cy="33" r="6.2" stroke="#1E293B" stroke-width="3.2" />
+                  <rect x="25.5" y="27.2" width="13.5" height="11.6" stroke="#16A34A" stroke-width="3.2" />
+                </svg>
+              </div>
+              <span class="inline-block px-3.5 py-1 rounded-full bg-navy text-white text-xs font-semibold mb-2.5">
+                대표이사
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-navy">권오경</h2>
+              <p class="mt-2 text-sm font-semibold text-brand">
+                공간정보 솔루션 전문가
+              </p>
+              <p class="text-xs text-slate-500 mt-0.5">
+                (시스템 구축 및 DB분야)
+              </p>
+            </div>
+
+            <!-- 우측: 인사말 & 주요 경력 -->
+            <div class="lg:col-span-8 p-8 sm:p-10 space-y-8">
+              <div>
+                <h3 class="text-lg font-bold text-navy flex items-center gap-2 mb-3">
+                  <span class="w-1.5 h-5 rounded-full bg-brand inline-block"></span>
+                  인사말
+                </h3>
+                <p class="text-slate-600 leading-relaxed text-[15px] sm:text-base">
+                  오랜 기간 안동시청에서 도시디자인·공간정보 구축, 건설, 안전재난, 상하수도 및 일선 행정 현장을 두루 경험하며
+                  공공 업무 담당자들이 겪는 반복적인 서류 작업과 데이터 관리의 고충을 깊이 체감해 왔습니다.
+                  공감정보시스템(주)은 현장의 목소리를 가장 잘 이해하는 파트너로서, 실무자의 업무 부담을 실질적으로 덜어드리고
+                  정확하고 투명한 공공 행정을 지원하는 맞춤형 솔루션을 제공하겠습니다.
+                </p>
+              </div>
+
+              <!-- 전(前) 안동시청 주요 경력 -->
+              <div>
+                <h3 class="text-lg font-bold text-navy flex items-center gap-2 mb-4">
+                  <span class="w-1.5 h-5 rounded-full bg-brand inline-block"></span>
+                  전(前) 안동시청 주요 경력
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="flex items-center gap-3 p-3.5 rounded-xl bg-coolbg border border-slate-200/70">
+                    <span class="w-2.5 h-2.5 rounded-full bg-brand shrink-0"></span>
+                    <span class="text-sm sm:text-[15px] font-semibold text-slate-800">도시디자인과 (공간정보구축)</span>
+                  </div>
+                  <div class="flex items-center gap-3 p-3.5 rounded-xl bg-coolbg border border-slate-200/70">
+                    <span class="w-2.5 h-2.5 rounded-full bg-brand shrink-0"></span>
+                    <span class="text-sm sm:text-[15px] font-semibold text-slate-800">상하수도과</span>
+                  </div>
+                  <div class="flex items-center gap-3 p-3.5 rounded-xl bg-coolbg border border-slate-200/70">
+                    <span class="w-2.5 h-2.5 rounded-full bg-brand shrink-0"></span>
+                    <span class="text-sm sm:text-[15px] font-semibold text-slate-800">안전재난과장</span>
+                  </div>
+                  <div class="flex items-center gap-3 p-3.5 rounded-xl bg-coolbg border border-slate-200/70">
+                    <span class="w-2.5 h-2.5 rounded-full bg-brand shrink-0"></span>
+                    <span class="text-sm sm:text-[15px] font-semibold text-slate-800">건설과장</span>
+                  </div>
+                  <div class="flex items-center gap-3 p-3.5 rounded-xl bg-coolbg border border-slate-200/70 sm:col-span-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-brand shrink-0"></span>
+                    <span class="text-sm sm:text-[15px] font-semibold text-slate-800">풍천면장 역임</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- 3대 핵심 가치 -->
+        <div>
+          <h3 class="text-xl font-extrabold text-navy mb-5">공감정보시스템(주)의 핵심 가치</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+              <div class="w-11 h-11 rounded-xl bg-brand-soft text-brand flex items-center justify-center mb-4">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+              </div>
+              <h4 class="text-base font-bold text-navy mb-2">현장 중심 설계</h4>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                지자체 실무자의 실제 업무 흐름을 반영해, 별도의 복잡한 과정 없이 첫날부터 직관적으로 사용할 수 있도록 설계합니다.
+              </p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+              <div class="w-11 h-11 rounded-xl bg-brand-soft text-brand flex items-center justify-center mb-4">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                  <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+              </div>
+              <h4 class="text-base font-bold text-navy mb-2">정확한 행정 지원</h4>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                관련 법령과 표준 서식에 맞춘 정확한 산정 및 출력 기능으로 행정 업무의 기재 착오를 줄이고 신뢰도를 높입니다.
+              </p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+              <div class="w-11 h-11 rounded-xl bg-brand-soft text-brand flex items-center justify-center mb-4">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+              </div>
+              <h4 class="text-base font-bold text-navy mb-2">지속 가능한 신뢰</h4>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                공식 품질 인증을 바탕으로 도입 이후에도 현장의 변화에 맞춰 꾸준히 함께하는 든든한 파트너가 되겠습니다.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 회사 개요 박스 -->
+        <div class="bg-white rounded-2xl p-7 sm:p-9 border border-slate-200/80 shadow-sm">
+          <h3 class="text-xl font-extrabold text-navy mb-6">회사 개요</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-y-5 gap-x-8 text-sm">
+            <div>
+              <p class="text-xs font-semibold text-slate-400 mb-1">회사명</p>
+              <p class="font-bold text-slate-800">공감정보시스템(주)</p>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-slate-400 mb-1">대표이사</p>
+              <p class="font-bold text-slate-800">권오경</p>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-slate-400 mb-1">설립일</p>
+              <p class="font-bold text-slate-800">2024년 4월 3일</p>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-slate-400 mb-1">주요 분야</p>
+              <p class="font-bold text-slate-800">공간정보 솔루션 · 토지보상 관리 시스템</p>
+            </div>
+            <div class="sm:col-span-2">
+              <p class="text-xs font-semibold text-slate-400 mb-1">본사 주소</p>
+              <p class="font-bold text-slate-800">경상북도 안동시 충효로 4462, 4층</p>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-slate-400 mb-1">전화번호</p>
+              <p class="font-bold text-slate-800">010-6382-6958</p>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-slate-400 mb-1">이메일</p>
+              <p class="font-bold text-slate-800">kwonook63@naver.com</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- VIEW 3: 토지보상 프로그램 (서브 페이지 — 순수 홍보용 문구)      -->
+    <!-- ========================================================== -->
+    <section id="view-program" class="hidden bg-coolbg min-h-[calc(100vh-76px)]">
+
+      <!-- 서브 페이지 히어로 배너 -->
+      <div class="bg-gradient-to-r from-navy-dark via-navy to-brand-dark text-white py-14 sm:py-20 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-6xl mx-auto">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-white/15 text-xs font-semibold tracking-wider mb-3">
+            지자체·공공기관 맞춤형 보상 행정 통합 솔루션
+          </span>
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">토지 보상 프로그램</h1>
+          <p class="mt-4 text-base sm:text-xl text-slate-200 max-w-3xl leading-relaxed">
+            복잡한 토지보상 업무, 한결 더 간편하게.<br class="hidden sm:inline" />
+            공사 등록부터 대상지 관리, 보상금 산정, 법정 서식 출력까지 보상 행정의 전 과정을 하나로 연결합니다.
+          </p>
+          <div class="mt-7 flex flex-wrap gap-3">
+            <button type="button" onclick="openContactModal()" class="px-6 py-3 rounded-xl bg-white text-navy font-bold text-sm hover:bg-brand-soft transition-colors shadow-sm">
+              도입 및 이용 문의 →
+            </button>
+            <a href="#program-docs" class="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/25 transition-colors">
+              지원 서식 한눈에 보기
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-18 space-y-16">
+
+        <!-- 섹션 1: 4대 핵심 강점 -->
+        <div>
+          <div class="text-center max-w-2xl mx-auto mb-10">
+            <span class="text-xs font-bold tracking-widest text-brand uppercase">WHY CHOOSE US</span>
+            <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold text-navy">토지 보상 프로그램 4대 핵심 강점</h2>
+            <p class="mt-2.5 text-sm sm:text-base text-slate-600">
+              실무 현장의 반복 작업을 줄이고, 보상 행정의 정확도와 신뢰도를 한 단계 높여드립니다.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- 강점 1 -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+              <div class="w-12 h-12 rounded-xl bg-brand-soft text-brand flex items-center justify-center mb-4">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+              </div>
+              <h3 class="text-lg font-bold text-navy mb-2">업무 시간 대폭 단축</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                반복되는 조서 작성과 계약서 수작업을 크게 줄여, 담당자가 본연의 협의와 현장 업무에 집중할 수 있습니다.
+              </p>
+            </div>
+
+            <!-- 강점 2 -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+              <div class="w-12 h-12 rounded-xl bg-brand-soft text-brand flex items-center justify-center mb-4">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+                  <line x1="8" y1="6" x2="16" y2="6"></line>
+                  <line x1="8" y1="12" x2="16" y2="12"></line>
+                  <line x1="8" y1="16" x2="12" y2="16"></line>
+                </svg>
+              </div>
+              <h3 class="text-lg font-bold text-navy mb-2">정확한 보상금 산정</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                감정평가 기관별 평가액과 지분, 편입 면적을 반영해 단가와 보상 금액을 자동으로 정리하여 기재 착오를 예방합니다.
+              </p>
+            </div>
+
+            <!-- 강점 3 -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+              <div class="w-12 h-12 rounded-xl bg-brand-soft text-brand flex items-center justify-center mb-4">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                </svg>
+              </div>
+              <h3 class="text-lg font-bold text-navy mb-2">사업별·유형별 통합 관리</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                여러 공익사업의 토지·지장물·영농·기타 보상 내역과 증빙 스캔 서류를 한곳에서 체계적으로 관리합니다.
+              </p>
+            </div>
+
+            <!-- 강점 4 -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+              <div class="w-12 h-12 rounded-xl bg-brand-soft text-brand flex items-center justify-center mb-4">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <path d="M9 15l2 2 4-4"></path>
+                </svg>
+              </div>
+              <h3 class="text-lg font-bold text-navy mb-2">법정 서식과 안전한 보관</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                공익사업법 표준 서식에 맞춰 문서를 즉시 출력하고, 중요한 동의서·계약서 등 증빙 자료를 대상지별로 안전하게 보관합니다.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 섹션 2: 주요 기능 상세 안내 (인터랙티브 탭) -->
+        <div class="bg-white rounded-2xl p-6 sm:p-10 border border-slate-200/80 shadow-sm">
+          <div class="mb-8">
+            <span class="text-xs font-bold tracking-widest text-brand uppercase">KEY FEATURES</span>
+            <h2 class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-navy">실무에 바로 쓰는 주요 기능 상세 안내</h2>
+            <p class="mt-2 text-sm sm:text-base text-slate-600">
+              보상 담당자의 실제 업무 순서를 따라 꼭 필요한 기능만 알차게 담았습니다.
+            </p>
+          </div>
+
+          <!-- 기능 선택 탭 버튼 -->
+          <div class="flex flex-wrap gap-2 mb-7 border-b border-slate-200 pb-4" role="tablist">
+            <button type="button" data-ftab="0" onclick="switchFeatureTab(0)" class="ftab-btn px-4 py-2.5 rounded-xl text-sm font-bold bg-navy text-white transition-colors">
+              01. 사업별 통합 관리
+            </button>
+            <button type="button" data-ftab="1" onclick="switchFeatureTab(1)" class="ftab-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">
+              02. 빠른 검색·현황 정리
+            </button>
+            <button type="button" data-ftab="2" onclick="switchFeatureTab(2)" class="ftab-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">
+              03. 협의 전 사전 출력
+            </button>
+            <button type="button" data-ftab="3" onclick="switchFeatureTab(3)" class="ftab-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">
+              04. 원클릭 법정 서식
+            </button>
+            <button type="button" data-ftab="4" onclick="switchFeatureTab(4)" class="ftab-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">
+              05. 증빙 보관·정보 보호
+            </button>
+          </div>
+
+          <!-- 기능 상세 패널 -->
+          <div id="featurePanels">
+            <!-- 패널 0 -->
+            <div data-fpanel="0" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div class="lg:col-span-7 space-y-4">
+                <span class="inline-block px-3 py-1 rounded-full bg-brand-soft text-brand text-xs font-bold">통합 대상지 관리</span>
+                <h3 class="text-xl sm:text-2xl font-extrabold text-navy">사업별 토지·지장물·영농·기타 통합 관리</h3>
+                <p class="text-slate-600 leading-relaxed text-[15px]">
+                  여러 도로 확포장 공사나 공익사업을 사업 단위로 깔끔하게 등록하고, 각 사업에 속한 토지·지장물·영농·기타 보상 내역을 한 화면에서 자유롭게 전환하며 관리할 수 있습니다.
+                </p>
+                <ul class="space-y-2.5 text-sm text-slate-700 pt-1">
+                  <li class="flex items-start gap-2.5"><span class="text-brand font-bold">✓</span><span>공사별 목록 관리로 진행 중인 여러 사업의 보상 현황을 한눈에 구분</span></li>
+                  <li class="flex items-start gap-2.5"><span class="text-brand font-bold">✓</span><span>토지·지장물·영농·기타 탭을 오가며 동일 소유자의 전체 보상 내역을 일관되게 관리</span></li>
+                  <li class="flex items-start gap-2.5"><span class="text-brand font-bold">✓</span><span>영농 면적이 입력된 토지 내역을 영농 보상 목록으로 간편하게 연계</span></li>
+                </ul>
+              </div>
+              <div class="lg:col-span-5 bg-coolbg rounded-2xl p-6 border border-slate-200/80">
+                <div class="text-xs font-bold text-slate-500 mb-3">사업별 통합 구성 예시</div>
+                <div class="space-y-2.5">
+                  <div class="p-3 bg-white rounded-xl border border-slate-200 flex items-center justify-between">
+                    <span class="font-bold text-navy text-sm">시도21호 확포장공사</span>
+                    <span class="text-xs px-2.5 py-0.5 rounded-full bg-brand-soft text-brand font-semibold">진행 중</span>
+                  </div>
+                  <div class="grid grid-cols-4 gap-2 text-center text-xs font-bold">
+                    <div class="py-2.5 rounded-lg bg-brand text-white">토지</div>
+                    <div class="py-2.5 rounded-lg bg-white border border-slate-200 text-slate-700">지장물</div>
+                    <div class="py-2.5 rounded-lg bg-white border border-slate-200 text-slate-700">영농</div>
+                    <div class="py-2.5 rounded-lg bg-white border border-slate-200 text-slate-700">기타</div>
+                  </div>
+                  <div class="p-3 bg-white rounded-xl border border-slate-200 text-xs text-slate-600">
+                    소재지 · 지번 · 지목 · 면적 · 감정평가액 · 보상금 · 소유자 정보를 한 화면에서 즉시 확인
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 패널 1 -->
+            <div data-fpanel="1" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div class="lg:col-span-7 space-y-4">
+                <span class="inline-block px-3 py-1 rounded-full bg-brand-soft text-brand text-xs font-bold">빠른 검색과 현황 파악</span>
+                <h3 class="text-xl sm:text-2xl font-extrabold text-navy">수백 건의 필지도 즉시 찾는 간편한 검색</h3>
+                <p class="text-slate-600 leading-relaxed text-[15px]">
+                  수십, 수백 필지에 달하는 방대한 보상 대상지 속에서도 소재지(읍·면·동, 리, 지번)나 소유자 성명으로 원하는 내역을 즉시 찾아낼 수 있습니다.
+                </p>
+                <ul class="space-y-2.5 text-sm text-slate-700 pt-1">
+                  <li class="flex items-start gap-2.5"><span class="text-brand font-bold">✓</span><span>읍면동·리·지번 복합 검색 및 소유자명 빠른 조회 지원</span></li>
+                  <li class="flex items-start gap-2.5"><span class="text-brand font-bold">✓</span><span>본예산·명시·사고 등 예산 종류별 구분 및 지급·미지급 현황 파악</span></li>
+                  <li class="flex items-start gap-2.5"><span class="text-brand font-bold">✓</span><span>민원 응대 시 해당 소유자의 토지·지장물·영농 보상 내역을 즉시 안내 가능</span></li>
+                </ul>
+              </div>
+              <div class="lg:col-span-5 bg-coolbg rounded-2xl p-6 border border-slate-200/80 space-y-3">
+                <div class="text-xs font-bold text-slate-500">맞춤형 조건 조회</div>
+                <div class="flex flex-wrap gap-2">
+                  <span class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-navy">소재지(읍면동·리)</span>
+                  <span class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-navy">분할 전·후 지번</span>
+                  <span class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-navy">소유자 성명</span>
+                  <span class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-navy">예산 종류별</span>
+                  <span class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-navy">지급·미지급 구분</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 패널 2 -->
+            <div data-fpanel="2" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div class="lg:col-span-7 space-y-4">
+                <span class="inline-block px-3 py-1 rounded-full bg-brand-soft text-brand text-xs font-bold">실무 맞춤형 사전 출력</span>
+                <h3 class="text-xl sm:text-2xl font-extrabold text-navy">협의 전 사전 출력 및 원하는 항목만 골라 담기</h3>
+                <p class="text-slate-600 leading-relaxed text-[15px]">
+                  실무에서는 보상협의일이 최종 확정되기 전에 소유자와 협의할 계약서와 협의서를 미리 준비해야 하는 경우가 많습니다.
+                  토지·지장물·영농·기타 화면을 오가며 이번에 협의할 물건만 골라 담아 바로 출력할 수 있습니다.
+                </p>
+                <ul class="space-y-2.5 text-sm text-slate-700 pt-1">
+                  <li class="flex items-start gap-2.5"><span class="text-brand font-bold">✓</span><span>협의일 미입력 상태에서도 수기 기입용 날짜 양식(20   년   월   일)으로 깔끔하게 출력</span></li>
+                  <li class="flex items-start gap-2.5"><span class="text-brand font-bold">✓</span><span>선택된 소유자와 건수를 화면 상단에서 실시간 확인해 오선택 방지</span></li>
+                  <li class="flex items-start gap-2.5"><span class="text-brand font-bold">✓</span><span>협의일이 확정된 기존 건은 동일 협의일 기준 자동 합산 출력도 함께 지원</span></li>
+                </ul>
+              </div>
+              <div class="lg:col-span-5 bg-coolbg rounded-2xl p-6 border border-slate-200/80 space-y-3">
+                <div class="text-xs font-bold text-slate-500">선택 현황 실시간 안내</div>
+                <div class="p-3.5 rounded-xl bg-brand-soft border border-brand/20 text-xs space-y-2">
+                  <div class="font-bold text-navy">선택 소유자: 홍길동 (총 4건)</div>
+                  <div class="flex gap-1.5 flex-wrap">
+                    <span class="px-2 py-0.5 rounded-full bg-brand text-white font-semibold">토지 2</span>
+                    <span class="px-2 py-0.5 rounded-full bg-brand text-white font-semibold">지장물 1</span>
+                    <span class="px-2 py-0.5 rounded-full bg-brand text-white font-semibold">영농 1</span>
+                    <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">기타 0</span>
+                  </div>
+                </div>
+                <p class="text-xs text-slate-500">서로 다른 소유자가 섞여 선택되면 자동으로 안내해 실수를 예방합니다.</p>
+              </div>
+            </div>
+
+            <!-- 패널 3 -->
+            <div data-fpanel="3" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div class="lg:col-span-7 space-y-4">
+                <span class="inline-block px-3 py-1 rounded-full bg-brand-soft text-brand text-xs font-bold">원스톱 문서 완성</span>
+                <h3 class="text-xl sm:text-2xl font-extrabold text-navy">클릭 한 번으로 완성되는 법정 서식과 보상문서</h3>
+                <p class="text-slate-600 leading-relaxed text-[15px]">
+                  개인별 출력부터 사업 전체 소유자 일괄 출력까지 클릭 한 번으로 완성됩니다.
+                  내역이 많아 여러 페이지로 넘어가더라도 표 제목줄이 자동으로 반복되고 하단 서명란이 잘리지 않아 별도 편집 없이 바로 인쇄할 수 있습니다.
+                </p>
+                <ul class="space-y-2.5 text-sm text-slate-700 pt-1">
+                  <li class="flex items-start gap-2.5"><span class="text-brand font-bold">✓</span><span>청구서·손실보상계약서·취득 협의서·승낙서를 한 번에 묶어 완성</span></li>
+                  <li class="flex items-start gap-2.5"><span class="text-brand font-bold">✓</span><span>다수 페이지 출력 시 표 머릿말 자동 반복 및 서명·직인란 깔끔한 페이지 배치</span></li>
+                  <li class="flex items-start gap-2.5"><span class="text-brand font-bold">✓</span><span>감정평가 기관 수(2개·3개)와 현실 지목 유무에 맞춰 조서 양식 자동 적용</span></li>
+                </ul>
+              </div>
+              <div class="lg:col-span-5 bg-coolbg rounded-2xl p-6 border border-slate-200/80 space-y-2.5">
+                <div class="text-xs font-bold text-slate-500 mb-1">자동 인쇄 품질 최적화</div>
+                <div class="p-3 bg-white rounded-xl border border-slate-200 text-xs font-semibold text-navy">1. 여러 페이지 분할 시 표 제목 자동 반복</div>
+                <div class="p-3 bg-white rounded-xl border border-slate-200 text-xs font-semibold text-navy">2. 하단 서명·날인 영역 잘림 방지</div>
+                <div class="p-3 bg-white rounded-xl border border-slate-200 text-xs font-semibold text-navy">3. 소유자별 개별 및 사업 전체 일괄 출력</div>
+              </div>
+            </div>
+
+            <!-- 패널 4 -->
+            <div data-fpanel="4" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div class="lg:col-span-7 space-y-4">
+                <span class="inline-block px-3 py-1 rounded-full bg-brand-soft text-brand text-xs font-bold">안전한 자료 관리</span>
+                <h3 class="text-xl sm:text-2xl font-extrabold text-navy">증빙 서류 통합 보관 및 안심 개인정보 보호</h3>
+                <p class="text-slate-600 leading-relaxed text-[15px]">
+                  보상 협의 과정에서 발생하는 동의서, 계약서, 등기 서류 등 중요한 스캔 문서를 각 대상지별로 바로 첨부하고 열람할 수 있습니다.
+                  또한 부서·담당자별 열람 권한 관리와 개인정보 보호 기능으로 공공기관 기준에 맞춰 안심하고 운영할 수 있습니다.
+                </p>
+                <ul class="space-y-2.5 text-sm text-slate-700 pt-1">
+                  <li class="flex items-start gap-2.5"><span class="text-brand font-bold">✓</span><span>대상지별 스캔 문서 다중 첨부, 즉시 미리보기 및 안전한 다운로드</span></li>
+                  <li class="flex items-start gap-2.5"><span class="text-brand font-bold">✓</span><span>주민등록번호·계좌번호·연락처 등 민감 정보 화면 가림 및 안전 보호</span></li>
+                  <li class="flex items-start gap-2.5"><span class="text-brand font-bold">✓</span><span>담당자 및 부서 권한에 따른 체계적인 자료 열람 통제</span></li>
+                </ul>
+              </div>
+              <div class="lg:col-span-5 bg-coolbg rounded-2xl p-6 border border-slate-200/80 space-y-2.5">
+                <div class="text-xs font-bold text-slate-500 mb-1">안심 운영 체계</div>
+                <div class="p-3 bg-white rounded-xl border border-slate-200 text-xs text-slate-700"><strong class="text-navy">증빙 서류 관리:</strong> 필지·물건별 스캔 파일 건수 표시 및 즉시 열람</div>
+                <div class="p-3 bg-white rounded-xl border border-slate-200 text-xs text-slate-700"><strong class="text-navy">개인정보 보호:</strong> 평소 가림 처리 후 필요 시에만 확인·수정</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 섹션 3: 지원 서식 및 출력 문서 한눈에 보기 -->
+        <div id="program-docs">
+          <div class="text-center max-w-2xl mx-auto mb-10">
+            <span class="text-xs font-bold tracking-widest text-brand uppercase">SUPPORTED DOCUMENTS</span>
+            <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold text-navy">지원 서식 및 출력 문서 한눈에 보기</h2>
+            <p class="mt-2.5 text-sm sm:text-base text-slate-600">
+              공익사업 보상 절차에 꼭 필요한 법정 서식과 조서를 표준 규격 그대로 출력합니다.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- 사정·조서류 -->
+            <div class="bg-white rounded-2xl p-7 border border-slate-200/80 shadow-sm">
+              <div class="flex items-center gap-3 mb-5 pb-4 border-b border-slate-100">
+                <span class="w-9 h-9 rounded-lg bg-navy text-white flex items-center justify-center text-sm font-bold">01</span>
+                <div>
+                  <h3 class="text-lg font-bold text-navy">사정·조서류</h3>
+                  <p class="text-xs text-slate-500">예산별·개인별·전체 일괄 출력 지원</p>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                <div class="p-3 rounded-xl bg-coolbg border border-slate-200/60 font-semibold text-slate-800">토지보상금 사정조서</div>
+                <div class="p-3 rounded-xl bg-coolbg border border-slate-200/60 font-semibold text-slate-800">토지조서 <span class="text-xs font-normal text-slate-500">(별지 제4호서식)</span></div>
+                <div class="p-3 rounded-xl bg-coolbg border border-slate-200/60 font-semibold text-slate-800">물건조서 <span class="text-xs font-normal text-slate-500">(별지 제5호서식)</span></div>
+                <div class="p-3 rounded-xl bg-coolbg border border-slate-200/60 font-semibold text-slate-800">토지세목조서</div>
+                <div class="p-3 rounded-xl bg-coolbg border border-slate-200/60 font-semibold text-slate-800">지장물건조서</div>
+                <div class="p-3 rounded-xl bg-coolbg border border-slate-200/60 font-semibold text-slate-800">협의보상조서 <span class="text-xs font-normal text-slate-500">(지급·미지급)</span></div>
+                <div class="p-3 rounded-xl bg-coolbg border border-slate-200/60 font-semibold text-slate-800 sm:col-span-2">기초자료조서 <span class="text-xs font-normal text-slate-500">(토지·지장물·영농·기타)</span></div>
+              </div>
+            </div>
+
+            <!-- 계약·협의 서류 -->
+            <div class="bg-white rounded-2xl p-7 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="flex items-center gap-3 mb-5 pb-4 border-b border-slate-100">
+                  <span class="w-9 h-9 rounded-lg bg-brand text-white flex items-center justify-center text-sm font-bold">02</span>
+                  <div>
+                    <h3 class="text-lg font-bold text-navy">계약·협의 서류</h3>
+                    <p class="text-xs text-slate-500">소유자별 통합 보상문서 세트 자동 완성</p>
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                  <div class="p-3.5 rounded-xl bg-brand-soft/60 border border-brand/15 font-semibold text-navy">손실보상계약서</div>
+                  <div class="p-3.5 rounded-xl bg-brand-soft/60 border border-brand/15 font-semibold text-navy">보상금 청구(영수)서</div>
+                  <div class="p-3.5 rounded-xl bg-brand-soft/60 border border-brand/15 font-semibold text-navy">공공용지의 취득 협의서</div>
+                  <div class="p-3.5 rounded-xl bg-brand-soft/60 border border-brand/15 font-semibold text-navy">승낙서</div>
+                </div>
+              </div>
+              <p class="mt-5 text-xs text-slate-500 bg-coolbg rounded-xl p-3.5 leading-relaxed">
+                ※ 토지·지장물·영농·기타 보상 내역을 소유자별로 자동 합산하여 계약 금액(한글·숫자)과 세부 내역까지 한 번에 채워 출력합니다.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 섹션 4: 업무 진행 흐름 (4단계) -->
+        <div class="bg-white rounded-2xl p-7 sm:p-10 border border-slate-200/80 shadow-sm">
+          <div class="text-center max-w-2xl mx-auto mb-9">
+            <span class="text-xs font-bold tracking-widest text-brand uppercase">WORKFLOW</span>
+            <h2 class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-navy">한눈에 보는 보상 업무 진행 흐름</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div class="relative p-5 rounded-2xl bg-coolbg border border-slate-200/80">
+              <span class="text-2xl font-extrabold text-brand/30">01</span>
+              <h3 class="mt-1 text-base font-bold text-navy">사업 등록 및 기초자료 정리</h3>
+              <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                공익사업명을 등록하고 토지·지장물·영농·기타 기초 자료를 체계적으로 구성합니다.
+              </p>
+            </div>
+            <div class="relative p-5 rounded-2xl bg-coolbg border border-slate-200/80">
+              <span class="text-2xl font-extrabold text-brand/30">02</span>
+              <h3 class="mt-1 text-base font-bold text-navy">대상지 및 감정평가 내역 입력</h3>
+              <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                편입 면적, 지분, 소유자 정보와 감정평가 기관별 평가액을 간편하게 입력합니다.
+              </p>
+            </div>
+            <div class="relative p-5 rounded-2xl bg-coolbg border border-slate-200/80">
+              <span class="text-2xl font-extrabold text-brand/30">03</span>
+              <h3 class="mt-1 text-base font-bold text-navy">보상금 자동 산정 및 검토</h3>
+              <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                평가 단가와 보상 금액이 자동으로 정리되어 빠르고 정확하게 내역을 검토합니다.
+              </p>
+            </div>
+            <div class="relative p-5 rounded-2xl bg-coolbg border border-slate-200/80">
+              <span class="text-2xl font-extrabold text-brand/30">04</span>
+              <h3 class="mt-1 text-base font-bold text-navy">법정 서식 출력 및 증빙 보관</h3>
+              <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                각종 조서와 보상문서를 즉시 출력하고, 협의 완료 서류를 대상지별로 안전하게 보관합니다.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 섹션 5: 하단 공식 인증 및 도입 문의 (차분하고 균형 잡힌 톤) -->
+        <div class="bg-slate-100/90 rounded-2xl p-7 sm:p-9 border border-slate-200">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-7 space-y-2.5">
+              <p class="text-xs font-semibold text-slate-500">
+                GS인증 1등급 (한국정보통신기술협회 TTA · 인증번호 제24-0470호) · 저작권 등록 (한국저작권위원회 · 등록번호 제C-2024-035403호)
+              </p>
+              <h3 class="text-lg font-extrabold text-navy pt-1">도입 및 이용 문의</h3>
+              <div class="text-sm text-slate-700 space-y-1">
+                <p><strong class="text-navy">공감정보시스템(주)</strong> · 대표이사 권오경</p>
+                <p>전화 010-6382-6958 &nbsp;|&nbsp; 이메일 kwonook63@naver.com</p>
+                <p class="text-xs text-slate-500">주소: 경상북도 안동시 충효로 4462, 4층</p>
+              </div>
+            </div>
+            <div class="lg:col-span-5 flex flex-wrap lg:justify-end gap-2.5">
+              <button type="button"
+                      onclick="copyToClipboard('010-6382-6958', '전화번호')"
+                      class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-navy border border-slate-300 text-xs sm:text-sm font-semibold transition-colors shadow-2xs">
+                전화번호 복사
+              </button>
+              <button type="button"
+                      onclick="copyToClipboard('kwonook63@naver.com', '이메일')"
+                      class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-navy border border-slate-300 text-xs sm:text-sm font-semibold transition-colors shadow-2xs">
+                이메일 복사
+              </button>
+              <button type="button"
+                      onclick="openContactModal()"
+                      class="px-5 py-2.5 rounded-xl bg-navy hover:bg-brand text-white text-xs sm:text-sm font-semibold transition-colors shadow-2xs">
+                문의 안내 보기
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 도입 문의 모달 ==================== -->
+  <div id="contactModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="contactModalTitle">
+    <div onclick="closeContactModal()" class="absolute inset-0 bg-slate-900/50 backdrop-blur-xs"></div>
+    <div class="relative w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-navy text-white px-6 py-5 flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-semibold tracking-wider text-slate-300">CONTACT US</p>
+          <h3 id="contactModalTitle" class="text-lg font-extrabold mt-0.5">도입 및 이용 문의</h3>
+        </div>
+        <button type="button" onclick="closeContactModal()" class="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/10" aria-label="닫기">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <p class="text-sm text-slate-600 leading-relaxed">
+          토지 보상 프로그램 도입 및 기관 맞춤형 상담이 필요하시면 아래 연락처로 편하게 문의해 주세요.
+        </p>
+
+        <div class="space-y-3 bg-coolbg rounded-xl p-4 border border-slate-200/80 text-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500">회사명</span>
+            <span class="font-bold text-navy">공감정보시스템(주)</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500">대표이사</span>
+            <span class="font-bold text-slate-800">권오경</span>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-200/70">
+            <span class="text-slate-500">전화번호</span>
+            <div class="flex items-center gap-2">
+              <a href="tel:010-6382-6958" class="font-bold text-brand hover:underline">010-6382-6958</a>
+              <button type="button" onclick="copyToClipboard('010-6382-6958', '전화번호')" class="px-2 py-0.5 text-xs rounded bg-white border border-slate-300 text-slate-600 hover:text-navy">복사</button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500">이메일</span>
+            <div class="flex items-center gap-2">
+              <a href="mailto:kwonook63@naver.com" class="font-bold text-brand hover:underline">kwonook63@naver.com</a>
+              <button type="button" onclick="copyToClipboard('kwonook63@naver.com', '이메일')" class="px-2 py-0.5 text-xs rounded bg-white border border-slate-300 text-slate-600 hover:text-navy">복사</button>
+            </div>
+          </div>
+          <div class="pt-2 border-t border-slate-200/70">
+            <span class="text-slate-500 block text-xs mb-0.5">본사 주소</span>
+            <span class="font-medium text-slate-700 text-xs">경상북도 안동시 충효로 4462, 4층</span>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-slate-400 text-center">
+          GS인증 1등급 (제24-0470호) · 저작권 등록 (제C-2024-035403호)
+        </p>
+
+        <button type="button" onclick="closeContactModal()" class="w-full py-2.5 rounded-xl bg-navy hover:bg-brand text-white text-sm font-semibold transition-colors">
+          확인
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 토스트 알림 ==================== -->
+  <div id="toastBox" class="toast-enter fixed bottom-6 left-1/2 z-[60] px-5 py-2.5 rounded-full bg-slate-900 text-white text-sm font-medium shadow-lg pointer-events-none">
+    복사되었습니다.
+  </div>
+
+  <!-- ==================== 인터랙션 스크립트 ==================== -->
+  <script>
+    // 1. 뷰 전환 (홈 / 구성원 소개 / 토지보상 프로그램)
+    function switchView(viewName) {
+      const views = ['home', 'team', 'program'];
+      views.forEach((v) => {
+        const el = document.getElementById('view-' + v);
+        if (el) {
+          el.classList.toggle('hidden', v !== viewName);
+          el.classList.toggle('block', v === viewName);
+        }
+      });
+
+      // 상단 네비게이션 활성 상태 업데이트
+      document.querySelectorAll('[data-nav]').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.nav === viewName);
+      });
+
+      // 드로어 네비게이션 활성 상태 업데이트
+      document.querySelectorAll('[data-drawer-nav]').forEach((btn) => {
+        const isActive = btn.dataset.drawerNav === viewName;
+        btn.classList.toggle('bg-brand-soft', isActive);
+        btn.classList.toggle('text-navy', isActive);
+        btn.classList.toggle('font-semibold', isActive);
+        btn.classList.toggle('text-slate-700', !isActive);
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 2. 토지보상 프로그램 주요 기능 탭 전환
+    function switchFeatureTab(index) {
+      document.querySelectorAll('.ftab-btn').forEach((btn, idx) => {
+        const active = idx === index;
+        btn.classList.toggle('bg-navy', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('font-bold', active);
+        btn.classList.toggle('bg-slate-100', !active);
+        btn.classList.toggle('text-slate-600', !active);
+        btn.classList.toggle('font-semibold', !active);
+      });
+
+      document.querySelectorAll('[data-fpanel]').forEach((panel, idx) => {
+        panel.classList.toggle('hidden', idx !== index);
+      });
+    }
+
+    // 3. 슬라이드 오버 드로어 제어
+    function toggleDrawer(open) {
+      const drawer = document.getElementById('navDrawer');
+      if (!drawer) return;
+      if (open) {
+        drawer.classList.remove('hidden');
+        requestAnimationFrame(() => drawer.classList.add('drawer-open'));
+        drawer.setAttribute('aria-hidden', 'false');
+      } else {
+        drawer.classList.remove('drawer-open');
+        drawer.setAttribute('aria-hidden', 'true');
+        setTimeout(() => drawer.classList.add('hidden'), 280);
+      }
+    }
+
+    // 4. 도입 문의 모달 제어
+    function openContactModal() {
+      const modal = document.getElementById('contactModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeContactModal() {
+      const modal = document.getElementById('contactModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    // 5. 클립보드 복사 (iFrame 호환 execCommand 사용) + 토스트 알림
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toastBox');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+    }
+
+    function copyToClipboard(text, label) {
+      try {
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.setAttribute('readonly', '');
+        temp.style.position = 'fixed';
+        temp.style.left = '-9999px';
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        showToast(`${label}(${text})가 복사되었습니다.`);
+      } catch (e) {
+        showToast('복사에 실패했습니다. 직접 선택해 복사해주세요.');
+      }
+    }
+
+    // 6. 메인 히어로 슬라이더 (자동 재생 5.5초, 호버 일시정지, 화살표/키보드/터치 스와이프)
+    (function initHeroSlider() {
+      const slider = document.getElementById('heroSlider');
+      const slides = Array.from(document.querySelectorAll('.hero-slide'));
+      const dots = Array.from(document.querySelectorAll('[data-slide-dot]'));
+      const prevBtn = document.getElementById('heroPrevBtn');
+      const nextBtn = document.getElementById('heroNextBtn');
+
+      if (!slider || slides.length === 0) return;
+
+      let current = 0;
+      let timer = null;
+      const INTERVAL = 5500;
+
+      function goToSlide(index) {
+        current = (index + slides.length) % slides.length;
+        slides.forEach((s, i) => s.classList.toggle('active', i === current));
+        dots.forEach((d, i) => {
+          if (i === current) {
+            d.classList.remove('w-6', 'bg-white/45');
+            d.classList.add('w-8', 'bg-white');
+          } else {
+            d.classList.remove('w-8', 'bg-white');
+            d.classList.add('w-6', 'bg-white/45');
+          }
+        });
+      }
+
+      function startAuto() {
+        stopAuto();
+        timer = setInterval(() => goToSlide(current + 1), INTERVAL);
+      }
+
+      function stopAuto() {
+        if (timer) {
+          clearInterval(timer);
+          timer = null;
+        }
+      }
+
+      prevBtn.addEventListener('click', () => {
+        goToSlide(current - 1);
+        startAuto();
+      });
+
+      nextBtn.addEventListener('click', () => {
+        goToSlide(current + 1);
+        startAuto();
+      });
+
+      dots.forEach((dot) => {
+        dot.addEventListener('click', () => {
+          goToSlide(Number(dot.dataset.slideDot));
+          startAuto();
+        });
+      });
+
+      slider.addEventListener('mouseenter', stopAuto);
+      slider.addEventListener('mouseleave', startAuto);
+
+      // 터치 스와이프 지원
+      let touchStartX = 0;
+      slider.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].clientX;
+        stopAuto();
+      }, { passive: true });
+
+      slider.addEventListener('touchend', (e) => {
+        const diff = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(diff) > 45) {
+          goToSlide(diff > 0 ? current - 1 : current + 1);
+        }
+        startAuto();
+      }, { passive: true });
+
+      // 키보드 좌/우 화살표 및 ESC 닫기
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeContactModal();
+          toggleDrawer(false);
+        }
+        const homeVisible = !document.getElementById('view-home').classList.contains('hidden');
+        if (!homeVisible) return;
+        if (e.key === 'ArrowLeft') {
+          goToSlide(current - 1);
+          startAuto();
+        } else if (e.key === 'ArrowRight') {
+          goToSlide(current + 1);
+          startAuto();
+        }
+      });
+
+      startAuto();
+    })();
+  </script>
+</body>
+</html>
